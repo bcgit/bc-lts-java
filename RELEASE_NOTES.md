@@ -283,6 +283,9 @@ Date: 2026, TBD.
 - `PKIXCertPathReviewer` used a certificate's CRL entry even when it carried a critical extension it
   cannot process, where RFC 5280 sec. 5.3 and the `CertPathValidator` refuse it; such an entry is now
   reported as `crlEntryUnsupportedCriticalExt`.
+- `PKIXCertPathReviewer`, and so `SignedMailValidator` at the signer's signingTime, treated a key
+  compromise, CA compromise, AA compromise or unspecified revocation dated after the validation date
+  as not yet in effect; as in the `CertPathValidator`, it now revokes whatever its date.
 - The certificate path validators looked a certificate up in an indirect CRL by serial number alone
   and then compared the issuer of whichever entry came first, so where two issuers had each revoked
   the same serial number a certificate whose own entry followed the other issuer's was reported as
