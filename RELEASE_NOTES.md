@@ -280,6 +280,9 @@ Date: 2026, TBD.
   distribution point and the delta CRL indicator, as RFC 5280 sec. 5.2 requires and
   `CertPathValidator` does, and looked up a certificate on an indirect CRL by serial number alone.
   Such a CRL is now refused, and the entry is matched on the certificate issuer as well.
+- `PKIXCertPathReviewer` used a certificate's CRL entry even when it carried a critical extension it
+  cannot process, where RFC 5280 sec. 5.3 and the `CertPathValidator` refuse it; such an entry is now
+  reported as `crlEntryUnsupportedCriticalExt`.
 - The certificate path validators looked a certificate up in an indirect CRL by serial number alone
   and then compared the issuer of whichever entry came first, so where two issuers had each revoked
   the same serial number a certificate whose own entry followed the other issuer's was reported as
