@@ -201,6 +201,10 @@ Date: 2026, TBD.
   the OCSP failure is the one reported, with the CRL failure attached as a suppressed exception. An
   unknown status is now reported as "certificate status unknown" rather than "certificate revoked,
   details unknown" (github bc-lts-java #12).
+- The PKCS12 KeyStore wrote SecretKey entries into the certificates' encrypted block, which on the
+  default types uses 40-bit RC2, rather than under the private keys' 3DES; they now get a block of
+  their own under the private key algorithm. Affected 2.73.12 to 2.73.13; a file keeps the old layout
+  until it is stored again.
 
 **CMS, PKIX and EST (pkix).**
 
