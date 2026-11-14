@@ -294,6 +294,10 @@ Date: 2026, TBD.
   `verify()` no longer verify legacy generic composite signatures (`id_alg_composite`), whose
   creation was removed earlier; such a signature is now refused with "legacy composite signature
   algorithm not supported". The standardised composite ML-DSA signatures are unaffected.
+- A legacy generic composite (`id_composite_key`) public key accepted a plain signature from any one
+  of its component keys in `X509Certificate.verify()` and `JcaContentVerifierProviderBuilder`, so one
+  broken component was enough. With legacy composite signatures no longer verified, such a key now
+  verifies nothing.
 
 - Ported from the BC 1.87 development line, certification path processing: an empty DNS, rfc822
   host or URI host label is refused under a name constraint of that type; the validators apply the
