@@ -24,6 +24,7 @@ public class RegressionTest
             new KeyInfoMalformedInputTest(),
             new DeterministicDSATest(),
             new GOST3410Test(),
+            new GOST3410ZeroDigestTest(),
             new ECGOST3410Test(),
             new ECIESTest(),
             new ECNRTest(),

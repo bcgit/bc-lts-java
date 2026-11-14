@@ -139,6 +139,10 @@ Date: 2026, TBD.
   and started after it while overlapping it, as the output overwrote input not yet read. The input
   is now moved first; output at or before the input, the buffered ciphers and the AEAD modes were
   unaffected (bc-java 21b9dfd7b0).
+- The GOST R 34.10 signers (`ECGOST3410Signer`, `GOST3410Signer` and, from 2.73.12, the
+  NONEWITHECGOST3410 services) did not replace a message representative of 0 mod q with 1, as
+  RFC 7091 and RFC 5832 require, so a signature over such a digest revealed the private key;
+  verification now applies the same rule.
 
 **Provider (prov).**
 
