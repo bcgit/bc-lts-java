@@ -643,7 +643,7 @@ f2a22fa47501f8941eddb1f95e3a2ad7a85280888e06d700adc9a1189a5ba093  core/src/main/
 ac2bf63b41b83bd3fa2e9a32b4fb906e2078a3dd17304793abcc3c31ac835127  core/src/main/java/org/bouncycastle/crypto/params/DHPublicKeyParameters.java
 5ae4dba24404c89c0062e4b9ffca3cd174c49adb62a86188cae2dbea059ff33f  core/src/main/java/org/bouncycastle/crypto/params/NaccacheSternKeyGenerationParameters.java
 d559e4201ea8827158d69875ca74bc03f993dceabbfd53300e69a998cc8ae411  core/src/main/java/org/bouncycastle/crypto/params/RSAKeyGenerationParameters.java
-ded887c7b70ea7b840da66030731e2356923f4e93be093db9f866d70e831b494  core/src/main/java/org/bouncycastle/crypto/params/ECDomainParameters.java
+419b91852b9b334ca6638183a80047745c980ae5f220da71be9471fb46d6940d  core/src/main/java/org/bouncycastle/crypto/params/ECDomainParameters.java
 2615bbec85fcfe9d9a9818a225a577dac1e6345ffed0ee894293e3d880963e6e  core/src/main/java/org/bouncycastle/crypto/params/Argon2Parameters.java
 f1d90010636f1bd724b5f44699e00a7896279df0d2b178552ab8820037f90094  core/src/main/java/org/bouncycastle/crypto/params/ECPublicKeyParameters.java
 614be49dff08d7a4fbb4fb78d0019526cc14f2a9e2ce2b66b09727dced574f65  core/src/main/java/org/bouncycastle/crypto/params/ParametersWithSalt.java
@@ -1312,7 +1312,7 @@ fc38201527261dc5a5f2c4b0ca9d85d3831a6012fb471761c9822dae0da56c3e  core/src/main/
 5ead7fa08227c8ff7071582442561c1e68054be875136b7cba6afc269e08d10a  core/src/main/java/org/bouncycastle/math/ec/ECLookupTable.java
 971e36abaf0dc22004f4d6ac3c5d6872a81e51d447b19a67685d3f04b0ef15e5  core/src/main/java/org/bouncycastle/math/ec/AbstractECLookupTable.java
 6f9916abeacfe93f97218b2284f4c13975aa05cf69c325c4c4effbe2d129051b  core/src/main/java/org/bouncycastle/math/ec/WNafPreCompInfo.java
-3779e2660bd81a3935d67a13f129ce978e69efc069722779a586fd5c0755e38c  core/src/main/java/org/bouncycastle/math/ec/ECCurve.java
+d7073f0f6966195c178d39b8df84cd1b5e5558a226811942d2af3c3bf0ee92b9  core/src/main/java/org/bouncycastle/math/ec/ECCurve.java
 b3a69266d29309238cb035fddad688c85d56a5d9fe615762ee7c62646c0966b2  core/src/main/java/org/bouncycastle/math/ec/SimpleLookupTable.java
 930c67080c5d0cf13efda349d31a11487420bdceb2e045b3bff03e4a8cb8c52c  core/src/main/java/org/bouncycastle/math/ec/FixedPointUtil.java
 b589fbf195ac8ef06932deb11492f7f60c7023715d6dd96286b2e0029ecd8e3a  core/src/main/java/org/bouncycastle/math/ec/LongArray.java
@@ -1785,3 +1785,4 @@ b1cd39055196fa85618ac2bd4a6aa8803ae753745c7dc092d9ecf24a13f5e79a  core/src/test/
 6cd775a4c1a9a428c2b1b7bc29d0311013353750f4e7da0bf985af71d5595189  core/src/test/java/org/bouncycastle/asn1/test/SetSortedElementsTest.java
 a54996b3fbae447f964c6126be908a9605d90dbea45db2da9c55f83e7fae83e1  core/src/test/java/org/bouncycastle/crypto/test/XDHAgreementFailureTest.java
 80581bf4570a88720c471242c88fd746cd45bf8039eb06b42c0d80d270803aee  core/src/test/java/org/bouncycastle/crypto/test/StreamCipherOverlapTest.java
+da351b9b6508d6d827a7f780671be14e131c34b087843ee397980b3e77b2237f  core/src/test/java/org/bouncycastle/math/ec/test/ECCurveOrderBoundTest.java

@@ -144,6 +144,10 @@ Date: 2026, TBD.
   RFC 7091 and RFC 5832 require, so a signature over such a digest revealed the private key;
   verification now applies the same rule.
 
+- EC domain parameters with explicit curve parameters could declare a subgroup order or cofactor
+  of any size, and decoding a public key or certificate carrying them spent CPU time proportional
+  to the declared order before the key was rejected. Both are now bounded by the field size, as
+  Hasse's theorem requires.
 **Provider (prov).**
 
 - The raw JCA provider bounded the PBKDF2 iteration count taken from an encoding

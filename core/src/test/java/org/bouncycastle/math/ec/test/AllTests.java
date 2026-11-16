@@ -32,6 +32,7 @@ public class AllTests
         TestSuite suite = new TestSuite("EC Math tests");
 
         suite.addTestSuite(ECAlgorithmsTest.class);
+        suite.addTestSuite(ECCurveOrderBoundTest.class);
         suite.addTestSuite(ECPointTest.class);
         suite.addTestSuite(FixedPointTest.class);
 
