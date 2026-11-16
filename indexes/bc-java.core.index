@@ -250,7 +250,7 @@ c07322173c2eed4f46fa2715ee4e0e7eceff245855b3be9ff173b2e82ad35bca  core/src/test/
 3ae497992cad871347ed6db9bc142cdf27e5f285ea30ac78bd1939d63a92649c  core/src/test/java/org/bouncycastle/asn1/test/BiometricDataUnitTest.java
 6541636d0026ef5348016c39ec2729b8858538579364467ed2ab2bae39bae1ae  core/src/test/java/org/bouncycastle/asn1/test/DLExternalTest.java
 93930de29c06d0ee730463982114ac2e49cbe84e91e688a80cc33181bca8c391  core/src/test/java/org/bouncycastle/asn1/test/InputStreamTest.java
-ca58e20b39119db36bb1606972b5f1edfcadbf1e8bc7bea46d100db36a1569f3  core/src/test/java/org/bouncycastle/asn1/test/GeneralizedTimeTest.java
+80b9bca93e1462ae7a63337dd43456cd8758722bda3a0069a018733f3de2fea2  core/src/test/java/org/bouncycastle/asn1/test/GeneralizedTimeTest.java
 2ee866bdef290a7d0fce9eba221f1eb53c1c3dc2dad8b7f0052df4b4c041f287  core/src/test/java/org/bouncycastle/asn1/test/GenerationTest.java
 74293bf10c5092eaa8e04d9ee04fb56712167a36da19228ac28f937b9fd8f88f  core/src/test/java/org/bouncycastle/asn1/test/MiscTest.java
 7ac9a175e97e58f0b8cde69610d1e972fb50bd89f2991ccbb9c022be16f76d77  core/src/test/java/org/bouncycastle/asn1/test/NetscapeCertTypeTest.java
@@ -1058,7 +1058,7 @@ ebb6475fc9738ab98a2b52c387e60ae288c01674b352df0d2a33182fd6a2de64  core/src/main/
 dc0523fcd3d8f009e2477fc5bb21fb7fc81da65e9f267ee6bc06c3eb4219e209  core/src/main/java/org/bouncycastle/asn1/DERIA5String.java
 95b46eb61d92854dadbb0956b35d823abbdebfe449f7c596a3869b5f4f87e90e  core/src/main/java/org/bouncycastle/asn1/DERNumericString.java
 328f17c44e234c17410fd4b55cae2eaac9bebfbfc06b02695b9ad4efb082165e  core/src/main/java/org/bouncycastle/asn1/DERNull.java
-1521f4361dbaeeb441ed3ae3b0da5402dbfb111677d1f337385c3e19e2e5a15d  core/src/main/java/org/bouncycastle/asn1/DERGeneralizedTime.java
+dac55b356f87aa2958c7d6bb6677c1335c02ef64a39f568c3361da454b0735fa  core/src/main/java/org/bouncycastle/asn1/DERGeneralizedTime.java
 ef27164dbbe10600bd652e89009906ca53e61247df1f14ffaed2a65e9bbe55b8  core/src/main/java/org/bouncycastle/asn1/cryptlib/CryptlibObjectIdentifiers.java
 6b136990a4672fe173b96b8f832d98d41cbf59fca6ce07cc467d675eb7ef3086  core/src/main/java/org/bouncycastle/asn1/ASN1UniversalString.java
 e9fceabedefca22535b4127bd90b482c013b069f357bfe7050886ca864e37e82  core/src/main/java/org/bouncycastle/asn1/x509/Holder.java

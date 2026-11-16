@@ -62,8 +62,9 @@ Date: 2026, TBD.
 - A GeneralizedTime read without its minutes or seconds and with a fraction of the hour or minute,
   as X.680 allows - `9050010112.100Z`, say - was written as DER with the missing digits appended
   after the fraction, which is not DER and grew each time the value was re-encoded. The fraction is
-  now carried down into minutes and seconds (`90500101120600Z` here), and a ',' decimal separator
-  becomes the '.' DER requires.
+  now carried down into minutes and seconds (`90500101120600Z` here), one digit at a time so that
+  writing a long fraction takes time linear in its length, and a ',' decimal separator becomes the
+  '.' DER requires.
 - Both ML-DSA and ML-KEM private key factories decided between the raw and the DER-wrapped pre-RFC
   forms by whether the content parsed, and a raw expanded key is random bytes, so about one in 2^31
   begins with bytes that read as a DER header covering the rest. Such a key was refused, or -
@@ -143,11 +144,11 @@ Date: 2026, TBD.
   NONEWITHECGOST3410 services) did not replace a message representative of 0 mod q with 1, as
   RFC 7091 and RFC 5832 require, so a signature over such a digest revealed the private key;
   verification now applies the same rule.
-
 - EC domain parameters with explicit curve parameters could declare a subgroup order or cofactor
   of any size, and decoding a public key or certificate carrying them spent CPU time proportional
   to the declared order before the key was rejected. Both are now bounded by the field size, as
   Hasse's theorem requires.
+
 **Provider (prov).**
 
 - The raw JCA provider bounded the PBKDF2 iteration count taken from an encoding
