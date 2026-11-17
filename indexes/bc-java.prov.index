@@ -462,7 +462,7 @@ e968cdfe443c363309995eac6e8f84ddb9bf2196deee74eab1eb3620480ba6a4  prov/src/main/
 cb59e9b83b037096d0f93419831ceba43cb564c7faa0e3aaa9c998b32860ba11  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/util/JKSKeyStoreSpi.java
 0cdc1321a9e413b1b583e12682d3f9374f3cea093e02e9b4c893dd71c8ffd5ac  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/PKCS12.java
 df32f579426cc594e78da1f2fd845f63c523bb04f451de0997e54e68f4165bd2  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/bc/BcKeyStoreSpi.java
-91d7a0b031d96ea04a36291434f6ec63531d274acf798e8f1e9ee4ca73e0cd4e  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/pkcs12/PKCS12KeyStoreSpi.java
+5ee3a767d0cf7c2cd36ecbd790ea9005622cde7df90b23159063d64ebb8c3db9  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/pkcs12/PKCS12KeyStoreSpi.java
 2e3e3fc9bee5d5c4ef7406f076a6971b341cce88891328705d7987d814babe26  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/BC.java
 afbacbd0f254c079c41e9d1212fbd1b57292d13addc7efa99c4a693ad1c1d89b  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/BCFKS.java
 9b38a5816f6b3a1c7555487980390bfb527400b12212bd30c9d11c09461a881e  prov/src/main/java/org/bouncycastle/jcajce/provider/config/ProviderConfigurationPermission.java
@@ -589,7 +589,7 @@ efddd779dfc0e9e58c7a10d8ff6d420ba66b82c8e1cf0f9baa9e027e65ba84b2  prov/src/main/
 f3c86b8d0c1b84e797068ad3a5cd4f19f16fb3703ce717da283b1ccaf939b0c8  prov/src/main/java/org/bouncycastle/jcajce/provider/drbg/EntropyGatherer.java
 c80f23fc85e2156257d327ef4b38ad2d8e8dbce4d3ed8b9be7d1e76b5bd3a135  prov/src/main/java/org/bouncycastle/jcajce/provider/drbg/IncrementalEntropySource.java
 1f0ac0207e3625009d8051be214a1825bcead6977b8f55ce97e5214b7bdd84a3  prov/src/main/java/org/bouncycastle/jcajce/provider/drbg/IncrementalEntropySourceProvider.java
-80fdfc3f0cd18c0fcad1457087baae0796024be7e579a55c82e9436ed5ac5949  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/pkcs12/PKCS12PBMAC1KeyStoreSpi.java
+d14b5596ae7cf16e19791d6e2f0ba0082dc71c19935815f0403ded86d7da0bdb  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/pkcs12/PKCS12PBMAC1KeyStoreSpi.java
 0807818078ab5efb5d22a0fe1d3a51fc7bc690bb20fe207d53e7d0ebaec98954  prov/src/main/java/org/bouncycastle/jcajce/spec/CompositeSignatureSpec.java
 4c2528202d2f70fcfcfe532601eb19cf7d62c511131a1ce9fd289e4967a30218  prov/src/main/java/org/bouncycastle/jcajce/spec/ContextParameterSpec.java
 8e5575eb7744412665373f10fc164882246893c4c605e951908769c13f76dde3  prov/src/main/java/org/bouncycastle/jcajce/spec/KEMKDFSpec.java
@@ -647,7 +647,7 @@ b9e3aacf7c8d76fb72f25cce63e5b28672ef34aa6304399d96141c9400a2e638  prov/src/test/
 b79c486f5fb70cbeb2686df0ab932c844779cefef1d896baebb86e75be641b51  prov/src/test/jdk25/org/bouncycastle/util/utiltest/AllTests25.java
 d29dee8274be67482789eb63b217bb6af1120ca1d0cae893c1baab9ac656ee50  prov/src/test/java/org/bouncycastle/jce/provider/test/JKSStoreTest.java
 50815ac07403f63b5bb8c1e0a204240bc551b9abaf05f811cdabd20f6319d3bf  prov/src/test/java/org/bouncycastle/jce/provider/test/KeyStoreLoadTest.java
-05701cb99cdf8643bd93d3acafae4eeda9a36a63d182d882f06456237e6b7191  prov/src/test/java/org/bouncycastle/jce/provider/test/PKCS12SecretKeyStoreTest.java
+a269f4e1060fa1bd8e3b46d3af5870363c3b835db681b53409a58d5a1fe9a2d4  prov/src/test/java/org/bouncycastle/jce/provider/test/PKCS12SecretKeyStoreTest.java
 d48a10d8c6b89e70c0a2913444ec5a7ecf28d3e98e3d83b9731c398b79749419  prov/src/test/java/org/bouncycastle/jce/provider/test/KeyAgreementInitParametersTest.java
 86467b90ef0abc4da7cb3ba62fa0a4858a44180c1ff56743dc6f4d8db80310b4  prov/src/main/java/org/bouncycastle/jce/provider/AnnotatedRevocationException.java
 dada0e4cd96bc88b42fafa13b2ce51e59fed60e699b5cb1b05e81c5250643fb2  prov/src/main/java/org/bouncycastle/jce/provider/ProvCertRevocationCheckerParameters.java

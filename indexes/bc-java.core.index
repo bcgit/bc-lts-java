@@ -419,10 +419,10 @@ a33e69e8e4b40b3d3ac88c5d88cf69544bbd3b8acf951703b3f5855ec0231c43  core/src/main/
 0491b5726479e379c8d3cf744f53237d17ad1ad2458c751a8a520a7cb859c629  core/src/main/java/org/bouncycastle/crypto/signers/StandardDSAEncoding.java
 dea9b3e74bbb83f9de3a73eb99126b1245e9849bc1c41cff10322b6167aa582c  core/src/main/java/org/bouncycastle/crypto/signers/ISO9796d2Signer.java
 991e1132d5107020e76af1e76a91636d65dd0946c86ac44d82fdb85d92361b2b  core/src/main/java/org/bouncycastle/crypto/signers/Ed25519Signer.java
-58c6bb41f305ae87672be3d3782672e739030ed9f659ddc4963da23c688bd5dd  core/src/main/java/org/bouncycastle/crypto/signers/GOST3410Signer.java
+6c3d4e3fcfdfb96f9bf7c0b14a53988d4d7bc4510b90c5ce5e0f6425aa459828  core/src/main/java/org/bouncycastle/crypto/signers/GOST3410Signer.java
 18b4eb235f774b2532fa0092006561fdf3dfc9b2e3ebabf770d7c2f3af245f1e  core/src/main/java/org/bouncycastle/crypto/signers/PlainDSAEncoding.java
 a69d0c29fcda210cc39977b3b00098768418425f575f2880acf90c0cc373868a  core/src/main/java/org/bouncycastle/crypto/signers/ISO9796d2PSSSigner.java
-01f83b2654f0f61620a86615090986b0a7a60314eaf2df46c2824ee840bebc62  core/src/main/java/org/bouncycastle/crypto/signers/ECGOST3410Signer.java
+45d58c623bc2b4e25a8de4a4df61efa9b5a7efd45c145c3b22ce8cbd9e1fd88f  core/src/main/java/org/bouncycastle/crypto/signers/ECGOST3410Signer.java
 77758d4be5dd28424c684bf59aeacf183acfdbd55f11fd9e695b23e0f4b3e67c  core/src/main/java/org/bouncycastle/crypto/signers/Ed448phSigner.java
 982973e1fe347082aef5d5df4e595035f9e2a70df5f7436b0ee6153052a63afe  core/src/main/java/org/bouncycastle/crypto/signers/DSASigner.java
 e5ecefbe8b9fa803d16316debd93bbe0ef86619294197d8997fd3b19b8a47c75  core/src/main/java/org/bouncycastle/crypto/signers/X931Signer.java
@@ -1787,3 +1787,4 @@ a54996b3fbae447f964c6126be908a9605d90dbea45db2da9c55f83e7fae83e1  core/src/test/
 80581bf4570a88720c471242c88fd746cd45bf8039eb06b42c0d80d270803aee  core/src/test/java/org/bouncycastle/crypto/test/StreamCipherOverlapTest.java
 da351b9b6508d6d827a7f780671be14e131c34b087843ee397980b3e77b2237f  core/src/test/java/org/bouncycastle/math/ec/test/ECCurveOrderBoundTest.java
 754b8d492a6f57458af083565f80094409112f023f3ced41630f9d16b7812a3d  core/src/test/java/org/bouncycastle/crypto/test/AEADEncryptionReuseTest.java
+ab57c83f1f670b2a8d4bfc2cca76fa149738a374582df753079c87ed9a1aa0f9  core/src/test/java/org/bouncycastle/crypto/test/GOST3410ZeroDigestTest.java
