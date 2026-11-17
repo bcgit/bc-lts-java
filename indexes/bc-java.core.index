@@ -50,8 +50,8 @@ bf6d3d749edad58784b7212e26c3c07ad455ff7ada7a9549cea409877282abb0  core/src/test/
 9f8b3949868fd73438f2a251198bac312ad6892580a7dce94834ec826ef496f1  core/src/test/java/org/bouncycastle/crypto/test/Blake3Test.java
 37975e571fd9a03c70c775167d569bedec0087f7310083984cd1af5d815a764e  core/src/test/java/org/bouncycastle/crypto/test/KMACTest.java
 3d904a069ddeba483c6ae61d8456cae7905ba1b5b8792060eef0544cfc3068db  core/src/test/java/org/bouncycastle/crypto/test/HashCommitmentTest.java
-e5f6cde0156965945e0fc25a06b02f32307839fd5f4c8f6439ec923193a8e631  core/src/test/java/org/bouncycastle/crypto/test/EAXTest.java
-9c915aa81292b801c413ddd0c208063f13c4d8c905cbce5e674174f7d7cdd777  core/src/test/java/org/bouncycastle/crypto/test/DSTU7624Test.java
+56f3faa86827806b30041199bd6a288b28f154d0b80b3bc37decb16555af9b25  core/src/test/java/org/bouncycastle/crypto/test/EAXTest.java
+b4205195d7bbf52c5586981e772b88eb86f1b751f89fe476273d51568759bd90  core/src/test/java/org/bouncycastle/crypto/test/DSTU7624Test.java
 0703f83f0101f7a7e00a1d559821e6de716a313d93178bd1e4043cda1266c063  core/src/test/java/org/bouncycastle/crypto/test/RijndaelTest.java
 d31bc781ef6e90875ba0c3762cc9cd6896ed6e4ed538bb49b880feddd7ed7160  core/src/test/java/org/bouncycastle/crypto/test/IDEATest.java
 4c4ffb8d18beaa7417936df76ed620342acb15ee4ff0bf7d4bd2e8779436aa6e  core/src/test/java/org/bouncycastle/crypto/test/BlockCipherResetTest.java
@@ -81,10 +81,10 @@ be878efb6baf14b4dd2d843de152758dbd92e477c0a7ac5f3dfde78c59054cf0  core/src/test/
 3d211f1419b97b3a92483f23708c852ce899000f5df1be70b0af736727484c5d  core/src/test/java/org/bouncycastle/crypto/test/ECIESKeyEncapsulationTest.java
 d1673fac0e761867aff9fd9903f3c5fbf899c40dfc68e83bfbc5d5e075a6e9f6  core/src/test/java/org/bouncycastle/crypto/test/SHA256HMacTest.java
 a3760ed392424348a291b159515fd4e228c7e2bd2fe37a40f4169162d07a6cf3  core/src/test/java/org/bouncycastle/crypto/test/SipHashTest.java
-0d55a45cba578349167740d75f40ad8f49c4dec89d9dc21e5fdacbf449f2dbe9  core/src/test/java/org/bouncycastle/crypto/test/CCMTest.java
+77be35a825e4dfa8c0fe0cfc6160a2f9e66d750d54b8f196847345a21220e015  core/src/test/java/org/bouncycastle/crypto/test/CCMTest.java
 6c9fdb6c0d453bf881c2a09ed19160d818248bb1f0a5b935b34aaf3ede13bdaa  core/src/test/java/org/bouncycastle/crypto/test/DESTest.java
 c1163dc1f70c9e933cfa2690cc5c6d48c2857fbff66bf01315e0c8cf31bceba8  core/src/test/java/org/bouncycastle/crypto/test/WhirlpoolDigestTest.java
-fabc703087bea545e35c4627420a4c5263e1744cb87fe2427f6db1c5e65c18c4  core/src/test/java/org/bouncycastle/crypto/test/RegressionTest.java
+277249cb7d4c565190964a84fe92b88975db43b516e5fb1086946ff81bc51d7f  core/src/test/java/org/bouncycastle/crypto/test/RegressionTest.java
 408eb4d91b123a449f8b35b61034c2dcb77137983bcfa6dbfa4e24644a46d99f  core/src/test/java/org/bouncycastle/crypto/test/MGF1GeneratorTest.java
 395947dc1dea1fd59c53b28890a5465dc8ed5170fae1ca434a1e49f51e4e9813  core/src/test/java/org/bouncycastle/crypto/test/CramerShoupTest.java
 ee80f0578e597b879ba5b3db853bfa014ebfff85d1c6d8923bbb77cfd1d54cb5  core/src/test/java/org/bouncycastle/crypto/test/RFC3211WrapTest.java
@@ -144,8 +144,8 @@ f7e4ec775de305d642bd0d1046be8d023046ed415a3819bacfa06d642205a267  core/src/test/
 bfb3de94ff96dd8ed0c5e5f2f3797012d5dc11f2326dfff5c973873e5956499f  core/src/test/java/org/bouncycastle/crypto/test/BlockCipherVectorTest.java
 9258b5828f224f860512cd6178684487ed6f9b56164a169d7209a73d9fcd00e4  core/src/test/java/org/bouncycastle/crypto/test/PSSTest.java
 6312f2d5c2405411bdfcfc1a836b10e4882e0300ff4fc6d84a18ec805f3f3054  core/src/test/java/org/bouncycastle/crypto/test/VMPCTest.java
-22900eb10ac3f2217f69ca8dd77ec6f9fede095d7f38d5a0231b4f6fc185ac65  core/src/test/java/org/bouncycastle/crypto/test/GMacTest.java
-23975b8f6b8eb0ee7cc665866fac00267fcad54292c807b2d1990f169b2ff5ff  core/src/test/java/org/bouncycastle/crypto/test/AEADTestUtil.java
+96e1d0050cd1e05f5a5ad9704d8fe5d696ee454b04794c31accc56e7752ad22f  core/src/test/java/org/bouncycastle/crypto/test/GMacTest.java
+fe4d024683cd0a6decdc8f758b161df6ab05af9c83f4b5e1bf4b99430a7a4d96  core/src/test/java/org/bouncycastle/crypto/test/AEADTestUtil.java
 107d9258fe1fbfb702698c57aad553a3e871ed1335e584a349324fd9fce131ae  core/src/test/java/org/bouncycastle/crypto/test/AsymmetricConstraintsTest.java
 b36c85bd9f743ac56a07cee98192540879f1177fa7dc0869f5aed0eb047cc802  core/src/test/java/org/bouncycastle/crypto/test/X931SignerTest.java
 e9966e0d56f0bc0311bad202b6d6deb1986b1e447fc60c92cd3a2584c6a69dbd  core/src/test/java/org/bouncycastle/crypto/test/KangarooTest.java
@@ -170,7 +170,7 @@ cdb7026ec6577ba28bdfe707a76a09709439bd1c159eca8658cfb1ea03b0d613  core/src/test/
 fefae051017c427cd8e47b75276d97172ad5b96c41d29315bf0e3ca624daf3d2  core/src/test/java/org/bouncycastle/crypto/test/RIPEMD160HMacTest.java
 09adbbc6149d8ad5c49f29a8a8c07d3970d1e8e7bf8c9e53b6edec64dc027c5b  core/src/test/java/org/bouncycastle/crypto/test/GOST3411_2012_256DigestTest.java
 32b5a72515e21837b013b07b458a837b367e2440f9f8412d422ffe184895c2ef  core/src/test/java/org/bouncycastle/crypto/test/StreamCipherResetTest.java
-5b9ddb3ca2b4867119f7d94b503ea8c65aa98ec2c31087eddcbae8332de7cccf  core/src/test/java/org/bouncycastle/crypto/test/OCBTest.java
+7467427cac41761b04cf1292379d9900c5d3cebce0f0d52621b7ae9d31a4bbe3  core/src/test/java/org/bouncycastle/crypto/test/OCBTest.java
 94e053e35312fc9454cfebda8d15c5b286c11a011eec31ac588cf5f9a33d79d2  core/src/test/java/org/bouncycastle/crypto/test/SHA3HMacTest.java
 4308a95edabf076b5966c98423d1210de3a334dc1d55ad9ec40a9dc8c1bf2adf  core/src/test/java/org/bouncycastle/crypto/test/SimpleTestTest.java
 44f9232165dad06778aa822f5b35618dd1ddb707cf4385d47ca06f26a42dfa0f  core/src/test/java/org/bouncycastle/crypto/test/SkeinDigestTest.java
@@ -356,7 +356,7 @@ b9952d007bf42ecfe51d7549eae602f74b5f3b481b26feb4902d7c24a272b83a  core/src/main/
 d5834bcd775ecae69e0e944f3794efe98e813ca6a9e3fe203fa4e2744df46997  core/src/main/java/org/bouncycastle/crypto/modes/kgcm/BasicKGCMMultiplier_256.java
 1dffec5da212eeb4e3d25ffc16a7b83aeb73f53a2627eb11962218c432668900  core/src/main/java/org/bouncycastle/crypto/modes/kgcm/Tables4kKGCMMultiplier_128.java
 3f14730ab537685e73662806d69e3e5c0d078f04fb1d20c606652e58a81c5925  core/src/main/java/org/bouncycastle/crypto/modes/CFBBlockCipher.java
-e90b55df11c39e1e5b2ffd1c31e4c46664a48b8070064e6519af9d5e3c7ebfe8  core/src/main/java/org/bouncycastle/crypto/modes/EAXBlockCipher.java
+bbda90a3f56c00a5042a3f4b46b9aa2668506cbb41683536f4376e4420e5a7ef  core/src/main/java/org/bouncycastle/crypto/modes/EAXBlockCipher.java
 6357b7fc9f3199f9be909ec7544addb5a3e6c56557661b59efd83d5453ed6390  core/src/main/java/org/bouncycastle/crypto/modes/GCMModeCipher.java
 7bd0692d37e294e4e7de31efa9c20f3421ce78861dc40999dacce1146b10249e  core/src/main/java/org/bouncycastle/crypto/modes/G3413OFBBlockCipher.java
 e49a7b5d963c54ee8c8cce5ef728e606dc952790f76302ebbcab488bf574a591  core/src/main/java/org/bouncycastle/crypto/modes/GOFBBlockCipher.java
@@ -366,11 +366,11 @@ c0342edba575efce9ebb971e136534ce93331f8b98cd2b273b430d65f776e88e  core/src/main/
 5d7f7cf069f455f422194c682ab8cef85d81a3167229754ac9fc0e2b1d40ca8e  core/src/main/java/org/bouncycastle/crypto/modes/PGPCFBBlockCipher.java
 4b5640ea46355c8072bd1c19115bc8d07f9c8e733eb9dfdd62e2938c1bfa3741  core/src/main/java/org/bouncycastle/crypto/modes/G3413CBCBlockCipher.java
 43aa6e62b6602b3a8983ac93cc04f28f201a9043b67e390bff56ee084cd58a94  core/src/main/java/org/bouncycastle/crypto/modes/ChaCha20Poly1305.java
-0617ab46f56d907065a9576459f5876afb8cf1e6fae3027f29cda54126cb153d  core/src/main/java/org/bouncycastle/crypto/modes/CCMBlockCipher.java
+6462414f3e7352d5c7c7dffbc2ed7c219d85938d3911a0b189021e0c13e57ba0  core/src/main/java/org/bouncycastle/crypto/modes/CCMBlockCipher.java
 55384792c3e3cb165e9e5cb59bd7e331a87bcb871186cf5e62cd56eeec7a6564  core/src/main/java/org/bouncycastle/crypto/modes/OldCTSBlockCipher.java
 c8789f2f352627803376f3997173ecb4a2d78773a723a62588b78a786a0a3fed  core/src/main/java/org/bouncycastle/crypto/modes/OpenPGPCFBBlockCipher.java
 2bb6ea846b6c1f5510105cb5ff3e28d90b04d5c716a91eb309cf011c5a47c84b  core/src/main/java/org/bouncycastle/crypto/modes/GCFBBlockCipher.java
-e677ed742e759a93f7f8ae4b020b2a2dd13fe77fdc232aeaa08190a7fa5d9b46  core/src/main/java/org/bouncycastle/crypto/modes/KCCMBlockCipher.java
+c28c0754c0fa083b7f04689094f245a4ce30373e5893ad593c0f48011f6443b9  core/src/main/java/org/bouncycastle/crypto/modes/KCCMBlockCipher.java
 f8d37092374eb16c0eb010545931a29df3841d419c76eb4bd60dd4903fdecd90  core/src/main/java/org/bouncycastle/crypto/modes/G3413CTRBlockCipher.java
 11cfbf56503998ab77e875ca5ab9d18a5c056c9902c7b32eef5041eec46f02e3  core/src/main/java/org/bouncycastle/crypto/modes/OFBBlockCipher.java
 fc624b70af86ee6e4988e27aafed0a4f7f92aed0ce6c4d6d2c78c2d9af29afc4  core/src/main/java/org/bouncycastle/crypto/modes/CBCBlockCipher.java
@@ -386,14 +386,14 @@ ba355d047e80779086b7ca5d9eda1bb4b11d06148eacac6e6c23bd0ff0cef05c  core/src/main/
 e171ef7e8d092f5730de6344fa1aa64e6ff94b033f0aac4ccdc3a3e6299effe5  core/src/main/java/org/bouncycastle/crypto/modes/gcm/GCMUtil.java
 34abf8e25e443ac7716eddd094e19245f17312fdaeb91316428e39d806578519  core/src/main/java/org/bouncycastle/crypto/modes/NISTCTSBlockCipher.java
 e07a19a3d350719f765a5876bc4c10a574f8f8aeda14ae7afea33a6dfe0ad93e  core/src/main/java/org/bouncycastle/crypto/modes/CBCModeCipher.java
-44ee0385271209e2a2ded0a86f1d895f45f7a911557f95431e1c416b3ec7a998  core/src/main/java/org/bouncycastle/crypto/modes/KGCMBlockCipher.java
+1baceb646c75d19ca5508537caced7e6e6ea09c9bcc4d77a820e6c13604dd60f  core/src/main/java/org/bouncycastle/crypto/modes/KGCMBlockCipher.java
 32134704ec141994ef8f7503918226c31b48361e28ab98203649348d7070b75c  core/src/main/java/org/bouncycastle/crypto/modes/GCMBlockCipher.java
 9597ae70cedf64011bf7c4585c12e8f22fb111e3ec58625e5551df57bdba4189  core/src/main/java/org/bouncycastle/crypto/modes/GCMSIVBlockCipher.java
 eb5ad4c2afbca72473eb1195a343c20f706f821cc42b15865f57e6e3d63caa25  core/src/main/java/org/bouncycastle/crypto/modes/KCTRBlockCipher.java
 dc3e82c803e9cc70ecf9b9ac4b77d68b61145c5dccee7bef681655f7c557171a  core/src/main/java/org/bouncycastle/crypto/modes/AEADBlockCipher.java
 75dc737d31cd2663a6ae47e357e68239a2defd074ff6bb195b95b1535b20a323  core/src/main/java/org/bouncycastle/crypto/modes/CFBModeCipher.java
 23ca901f13c350b33969f69d957f1bf7c35b11c0c41df60a5d9a8bb8f6d71df5  core/src/main/java/org/bouncycastle/crypto/modes/CCMModeCipher.java
-1d345b3cd43d8244d1ee8ad6b27351124a7b65fdad3e48eba855593667b7ed8e  core/src/main/java/org/bouncycastle/crypto/modes/OCBBlockCipher.java
+5a53cfac68115c7c57fb18a3482de4a8478c100e40e69898fe9975e41aae091f  core/src/main/java/org/bouncycastle/crypto/modes/OCBBlockCipher.java
 d292a3727318da27c6159aa62881c9cb180095872e5bd459459f8a9155999d47  core/src/main/java/org/bouncycastle/crypto/modes/G3413CFBBlockCipher.java
 e135ed3bf8452d33d86cc4ef84465af264c5be722d91581a98519fcb1d58ec69  core/src/main/java/org/bouncycastle/crypto/paddings/ISO7816d4Padding.java
 9bad412ea18ea1874e00c40e4f22d5b0a12a2acbda6e6255b9bf874f6a0dcf03  core/src/main/java/org/bouncycastle/crypto/paddings/ZeroBytePadding.java
@@ -579,7 +579,7 @@ e57a1e5c8145c412240cf64d2027e3d5934559e2bbde6e7649cd6208c177713b  core/src/main/
 0ac07a361532b14632a9daf2dd9d7c0c8c1646f0585ea6c7d23aaafa22e36e08  core/src/main/java/org/bouncycastle/crypto/macs/CMac.java
 8beb9d3bb0b2fbdd51897e1cae8ed712158ddf37dc1e13bf37b04d982901127c  core/src/main/java/org/bouncycastle/crypto/macs/CMacWithIV.java
 91756050e0f21cbe70515f8b217a989e3f0418bb41adfe75201cb57d60631940  core/src/main/java/org/bouncycastle/crypto/macs/CFBBlockCipherMac.java
-edb38bbd0285c7088a2819972a615aa30de980ebe73ab131af2af45df63ae0ca  core/src/main/java/org/bouncycastle/crypto/macs/GMac.java
+d2d13cf352f75b82f5fe5c2e0944c85403a8efe7c33d7a5d3c2bb42268d1ab28  core/src/main/java/org/bouncycastle/crypto/macs/GMac.java
 c068adb5299b14461e2fac3cf7158c9ee08ae6150a59083287fc7c4b1a72d776  core/src/main/java/org/bouncycastle/crypto/macs/ISO9797Alg3Mac.java
 cc857b93b3ca1541ed1495200a4ca3bd7a80e5dc44cf5c4821f7973fd31b5a6f  core/src/main/java/org/bouncycastle/crypto/macs/Blake3Mac.java
 4f060b3cb64bc5b63570988bd0d44d49e54c169a4a43ef122fdc9943da594361  core/src/main/java/org/bouncycastle/crypto/macs/Poly1305.java
@@ -1786,3 +1786,4 @@ b1cd39055196fa85618ac2bd4a6aa8803ae753745c7dc092d9ecf24a13f5e79a  core/src/test/
 a54996b3fbae447f964c6126be908a9605d90dbea45db2da9c55f83e7fae83e1  core/src/test/java/org/bouncycastle/crypto/test/XDHAgreementFailureTest.java
 80581bf4570a88720c471242c88fd746cd45bf8039eb06b42c0d80d270803aee  core/src/test/java/org/bouncycastle/crypto/test/StreamCipherOverlapTest.java
 da351b9b6508d6d827a7f780671be14e131c34b087843ee397980b3e77b2237f  core/src/test/java/org/bouncycastle/math/ec/test/ECCurveOrderBoundTest.java
+754b8d492a6f57458af083565f80094409112f023f3ced41630f9d16b7812a3d  core/src/test/java/org/bouncycastle/crypto/test/AEADEncryptionReuseTest.java

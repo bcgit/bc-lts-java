@@ -197,6 +197,7 @@ public class RegressionTest
             new CryptoServicesRegistrarPropertyTest(),
             new XDHAgreementFailureTest(),
             new AEADFailedDecryptionMacTest(),
+            new AEADEncryptionReuseTest(),
             new WorkingBufferZeroizeTest(),
             new CryptoServiceConstraintsTest(),
             new SymmetricConstraintsTest(),

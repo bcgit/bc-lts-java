@@ -2,7 +2,7 @@ a462d58a14b404710542f9ea10cb111ed7a12a1e1493a33455f3f7148493330a  prov/src/test/
 6bc40a8b432e52be47cbeeb374766f870846303306d17a658dbb7f2051487cd6  prov/src/test/java/org/bouncycastle/test/PrintTestResult.java
 c6f4eeb0bc190cde3c1cadbeea80e229bdc583107277cbac78aadae22d96551d  prov/src/test/java/org/bouncycastle/jce/provider/test/CertUniqueIDTest.java
 a8dc4515bee2f300f51f54beb691be0ae8a671259600501e79d97bd09a960b4a  prov/src/test/java/org/bouncycastle/jce/provider/test/Poly1305Test.java
-05b9c24073163989da404cd86ce553771c4671190a5e1bfbab89b580c75be1a4  prov/src/test/java/org/bouncycastle/jce/provider/test/AESTest.java
+77a189dd3fac5fb1cc4ba7bd26a879f891fd2eb2ad3813e82dadb41c1064a8ef  prov/src/test/java/org/bouncycastle/jce/provider/test/AESTest.java
 d30f895076f4f0563f54c6c1c973251b33b554f1ed76325581a93c8770d3dd33  prov/src/test/java/org/bouncycastle/jce/provider/test/SigNameTest.java
 79c8f1ec564256acc18382279bbf2e4a5504e311703010ef53337b3d144a3ee3  prov/src/test/java/org/bouncycastle/jce/provider/test/EdECTest.java
 353fd056b1fa42522c9343e0854b95d1bbf8e0f7e6be1cd30690bdb4997ad812  prov/src/test/java/org/bouncycastle/jce/provider/test/ThreefishTest.java
@@ -48,7 +48,7 @@ cd92b98768bf6ff69d76c0a9ac1a7e8327bf98810003d9d54fcd524e0b5e833b  prov/src/test/
 79d71a0d3f23dd8a9bfdb23911e464d448b1ab0fe21f7740d458014266c2ab39  prov/src/test/java/org/bouncycastle/jce/provider/test/RegressionTest.java
 0404c16e91b4965cfded7456fcf11215e4a270c8db4ccba7922b4600414bb10f  prov/src/test/java/org/bouncycastle/jce/provider/test/AlgorithmParametersTest.java
 b8c4d0c2c7cbc002426b171b0bc5933dbb3fbee96ec37fc873df353d6caf275b  prov/src/test/java/org/bouncycastle/jce/provider/test/JceTestUtil.java
-595659e107cb93f84c920839f261e457fd8fa72ab8f6368279c7a3ac522c3f01  prov/src/test/java/org/bouncycastle/jce/provider/test/BlockCipherTest.java
+f165b0c884b7e4f21e724505ade3432663560c65e808747cc588a55da0b03187  prov/src/test/java/org/bouncycastle/jce/provider/test/BlockCipherTest.java
 1702dbe19e7fccb4493bc52947b63d665325739cd08bc4a07ff1a3f4edfe453e  prov/src/test/java/org/bouncycastle/jce/provider/test/DoFinalTest.java
 56d8f7c2a8eee6808ec1a31d5ca556aa7e586291816b12df4ed5e6f2d1b5c177  prov/src/test/java/org/bouncycastle/jce/provider/test/RSATest.java
 1b470b85155460622ffff2035bc7207241ef2fcd0f3467fa4d51260991873091  prov/src/test/java/org/bouncycastle/jce/provider/test/SM4Test.java
@@ -57,7 +57,7 @@ b8c4d0c2c7cbc002426b171b0bc5933dbb3fbee96ec37fc873df353d6caf275b  prov/src/test/
 8fe30cdc1d8721c6a0df4666e73f6cf1ed4f6da92e841eeee3e5e47c99ecb63d  prov/src/test/java/org/bouncycastle/jce/provider/test/ECIESVectorTest.java
 91f5d5e92d877820e744c37165527fb801c7ca3a982e417632d760d82a10424e  prov/src/test/java/org/bouncycastle/jce/provider/test/HMacTest.java
 c4c75b0d283c82bba9f2d9efbbb15f1e1b74f01d0e85b02a2bd67b74b9be62d1  prov/src/test/java/org/bouncycastle/jce/provider/test/GOST3410Test.java
-c04b0d1f27a94ceb5a69d8db3fa47c4d9a5e47e163d4db08f5ea0730b61a6ee7  prov/src/test/java/org/bouncycastle/jce/provider/test/AEADTest.java
+ad98ee737be81804794daa2c49f82e4b1f4341772574c0a0c046e6192c431008  prov/src/test/java/org/bouncycastle/jce/provider/test/AEADTest.java
 9a8fe646cb20760717e77151bbe4fcd7bf83aacc6fbea3f9279cb3f121ea3d12  prov/src/test/java/org/bouncycastle/jce/provider/test/PKCS12StoreTest.java
 7d42d232498d9c71bbed883fa6b3e0be9ba452e14fda6e447a2964ee4f81fe93  prov/src/test/java/org/bouncycastle/jce/provider/test/DHIESTest.java
 ce0ce98d76a8e6d830b68ffcfc753f30d450a21e8c4e6bbb330685ece174703d  prov/src/test/java/org/bouncycastle/jce/provider/test/PBETest.java
@@ -277,7 +277,7 @@ c947b87293b1f043497aeee91a52576b3128bfedbd0e1fec19580d97f82a419e  prov/src/main/
 07db99cb3f00af6599bd64a19042af00100c4b228c824cf4a3fd592b7b923ac5  prov/src/main/java/org/bouncycastle/jcajce/provider/symmetric/Serpent.java
 7fd362c233158dafe616128fd5f462340c6a7657f1c22efd02db982c28c8b9e5  prov/src/main/java/org/bouncycastle/jcajce/provider/symmetric/Noekeon.java
 515ed3647dd9bad62dbb12fb5568029e57448007efdf7d02c4bf006dbde34c9e  prov/src/main/java/org/bouncycastle/jcajce/provider/symmetric/PBEPKCS12.java
-6a0fbdd3e5112b658ba00065056eebd50a47f014d5a5a1c62dc84049a32db698  prov/src/main/java/org/bouncycastle/jcajce/provider/symmetric/AES.java
+e9af2aee4597386d36481aae4baf4b485c4bdf1d43c3776210f1c322d69de665  prov/src/main/java/org/bouncycastle/jcajce/provider/symmetric/AES.java
 63a53cdcb9dc744e0de61c1a7630943009c66c63c4527c31709bfba69c36a246  prov/src/main/java/org/bouncycastle/jcajce/provider/symmetric/SymmetricAlgorithmProvider.java
 2452fa7ff8dba2dee0505a812ca2eb851e80ef5b5c24c946d4273778f2b05eff  prov/src/main/java/org/bouncycastle/jcajce/provider/symmetric/DSTU7624.java
 eb9173802300632c27ba5205e29fb6b333023f5fda2afbad704c17a7616ad41b  prov/src/main/java/org/bouncycastle/jcajce/provider/symmetric/Blowfish.java

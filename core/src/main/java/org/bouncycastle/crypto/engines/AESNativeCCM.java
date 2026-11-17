@@ -23,6 +23,8 @@ class AESNativeCCM
     private boolean initialised = false;
     private byte[] lastNonce;
     private byte[] lastKey;
+    // set once an encryption has used the current key and nonce, cleared only by init
+    private boolean nonceUsed;
     private final ExposedByteArrayOutputStream associatedText = new ExposedByteArrayOutputStream();
     private final ExposedByteArrayOutputStream data = new ExposedByteArrayOutputStream();
 
@@ -105,6 +107,7 @@ class AESNativeCCM
 
             // a failed native init leaves the engine uninitialised.
             initialised = false;
+            nonceUsed = false;
 
             if (keyParam != null)
             {
@@ -236,6 +239,10 @@ class AESNativeCCM
                 {
                     throw new OutputLengthException("output buffer too short");
                 }
+                if (forEncryption)
+                {
+                    nonceUsed = true;
+                }
                 len = processPacket(refWrapper.getReference(), data.getBuffer(), 0, data.size(), associatedText.getBuffer(), 0, associatedText.size(), out, outOff);
                 resetKeepMac();
                 //
@@ -314,6 +321,10 @@ class AESNativeCCM
 
     private void checkStatus()
     {
+        if (forEncryption && nonceUsed)
+        {
+            throw new IllegalStateException("CCM cipher cannot be reused for encryption");
+        }
         if (!initialised)
         {
             if (forEncryption)
@@ -352,6 +363,11 @@ class AESNativeCCM
     {
         synchronized (this)
         {
+            checkStatus();
+            if (forEncryption)
+            {
+                nonceUsed = true;
+            }
             int result = processPacket(refWrapper.getReference(), inBuf, inOff, length, associatedText.getBuffer(), 0, associatedText.size(), outBuf, outOff);
             reset();
             return result;

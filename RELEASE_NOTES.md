@@ -148,6 +148,12 @@ Date: 2026, TBD.
   of any size, and decoding a public key or certificate carrying them spent CPU time proportional
   to the declared order before the key was rejected. Both are now bounded by the field size, as
   Hasse's theorem requires.
+- CCM, KCCM, KGCM, EAX and OCB encrypted a further message under the same key and nonce when
+  used again without a new init, including through `Cipher.doFinal()`; a second encryption now
+  throws `IllegalStateException`, as GCM already did, and KGMac, like GMac, now needs a fresh IV
+  per message. The native AES-CCM applies the same rule. The AESCCMMAC Mac, like the GMAC Macs,
+  returns the same tag again for identical input under the same nonce and throws
+  `IllegalStateException` for different input (bc-java 61f866c65e, 8c89987348, github #2562).
 
 **Provider (prov).**
 

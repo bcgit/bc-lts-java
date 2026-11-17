@@ -426,13 +426,13 @@ public class CCMJavaAgreementTest extends TestCase
         byte[] msg = new byte[16];
         rand.nextBytes(msg);
 
-        CryptoServicesRegistrar.setNativeEnabled(false);
-        CCMModeCipher javaEnc = createOutputEncryptor(key, iv, macSize);
-        CCMModeCipher javaDec = createOutputDecryptor(key, iv, macSize);
-
-        CryptoServicesRegistrar.setNativeEnabled(true);
-        CCMModeCipher nativeEnc = createOutputEncryptor(key, iv, macSize);
-        CCMModeCipher nativeDec = createOutputDecryptor(key, iv, macSize);
+        // each encryption needs its own nonce: a CCM encryptor refuses a second message under one
+        byte[][] ivs = new byte[10][];
+        for (int t = 0; t < ivs.length; t++)
+        {
+            ivs[t] = new byte[iv.length];
+            rand.nextBytes(ivs[t]);
+        }
 
         byte[] javaFeedback = Arrays.clone(msg);
         byte[] nativeFeedback = Arrays.clone(msg);
@@ -441,19 +441,33 @@ public class CCMJavaAgreementTest extends TestCase
         //
         // In the encrypt direction
         //
-        for (int t = 0; t < 10; t++)
+        for (int t = 0; t < ivs.length; t++)
         {
+            CryptoServicesRegistrar.setNativeEnabled(false);
+            CCMModeCipher javaEnc = createOutputEncryptor(key, ivs[t], macSize);
+            CryptoServicesRegistrar.setNativeEnabled(true);
+            CCMModeCipher nativeEnc = createOutputEncryptor(key, ivs[t], macSize);
+
             javaFeedback = javaEnc.processPacket(javaFeedback, 0, javaFeedback.length);
             nativeFeedback = nativeEnc.processPacket(nativeFeedback, 0, nativeFeedback.length);
             TestCase.assertTrue(Arrays.areEqual(nativeFeedback, javaFeedback));
+
+            // and both refuse to encrypt again under the same key and nonce
+            assertReuseRefused(javaEnc, javaFeedback);
+            assertReuseRefused(nativeEnc, nativeFeedback);
         }
 
 
         //
         // In the decrypt direction
         //
-        for (int t = 0; t < 10; t++)
+        for (int t = ivs.length - 1; t >= 0; t--)
         {
+            CryptoServicesRegistrar.setNativeEnabled(false);
+            CCMModeCipher javaDec = createOutputDecryptor(key, ivs[t], macSize);
+            CryptoServicesRegistrar.setNativeEnabled(true);
+            CCMModeCipher nativeDec = createOutputDecryptor(key, ivs[t], macSize);
+
             javaFeedback = javaDec.processPacket(javaFeedback, 0, javaFeedback.length);
             nativeFeedback = nativeDec.processPacket(nativeFeedback, 0, nativeFeedback.length);
             TestCase.assertTrue(Arrays.areEqual(nativeFeedback, javaFeedback));
@@ -465,6 +479,20 @@ public class CCMJavaAgreementTest extends TestCase
 
     }
 
+
+    private static void assertReuseRefused(CCMModeCipher enc, byte[] msg)
+        throws Exception
+    {
+        try
+        {
+            enc.processPacket(msg, 0, msg.length);
+            TestCase.fail(enc + ": second encryption under the same nonce not refused");
+        }
+        catch (IllegalStateException e)
+        {
+            TestCase.assertEquals("CCM cipher cannot be reused for encryption", e.getMessage());
+        }
+    }
 
     private static CCMModeCipher createOutputEncryptor(byte[] key, byte[] iv, int macSize)
     {
