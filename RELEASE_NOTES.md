@@ -161,6 +161,13 @@ Date: 2026, TBD.
 
 **Provider (prov).**
 
+- The DSA, ECDSA, ECNR, SM2, DSTU 4145, GOST R 34.10 and RSASSA-PSS Signature services went on
+  using the SecureRandom of an earlier `initSign(key, random)` after a later `initSign(key)`, which
+  now takes the default random source; RSASSA-PSS also stopped using the random given to initSign
+  at a later `setParameter()`. SM2 ignored an `SM2ParameterSpec` given after initSign or
+  initVerify, and its `getParameters()` now returns null instead of throwing (bc-java 553db82613,
+  2e239e02e5; the PQC services of the latter are not in LTS, whose ML-DSA and SLH-DSA services
+  already choose afresh at each init).
 - The raw JCA provider bounded the PBKDF2 iteration count taken from an encoding
   (`org.bouncycastle.pbe.max_iteration_count`, default 10,000,000) but not the counts of the legacy
   PBES1 (PKCS#5 scheme 1) and PKCS#12 PBE families beside it. Their `AlgorithmParameters`
