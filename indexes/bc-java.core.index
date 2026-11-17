@@ -293,7 +293,7 @@ ec7c11dac925dfcee6769d33a65072b265a888a78f950beeb0505de99eb8cb7a  core/src/test/
 bd60e24d381f6b15576feddebfe4448a30b5fa6c42199692f013507b9c89594d  core/src/test/java/org/bouncycastle/asn1/test/LinkedCertificateTest.java
 392209b4af731bcef3a70cb1ed22865c46559e15e97ee809ef7f60e58ecafa35  core/src/test/java/org/bouncycastle/asn1/test/KeyUsageTest.java
 714d83d74da8c9e30ad2f59ef610679deaa0cf35dc7987526a29aa26ce4b0002  core/src/test/java/org/bouncycastle/asn1/test/ReasonFlagsTest.java
-9bdc62a0592fbb83a539ec5f7eb01bf48cfdfa85f4305d1d5400762b2b358de4  core/src/test/java/org/bouncycastle/asn1/test/BitStringTest.java
+672d92e35f913e2b32fbe18d68d83b59efd4073eb8125f5c32edf8ec706f7569  core/src/test/java/org/bouncycastle/asn1/test/BitStringTest.java
 95aaf2741dc6f89dcb15fb5ef4f46cc79a92250942ae90f50d45f9754fe2e93d  core/src/test/java/org/bouncycastle/asn1/test/LocaleTest.java
 943d338bd97a122d724e2bfcfb0e6e33973fd9cafd87c86d8ea1e98f88e45fc7  core/src/test/java/org/bouncycastle/asn1/test/RelativeOIDTest.java
 8a49ff43e40a11e6c0710167e2b7828dd8d89d931e280aa60a58509413802157  core/src/test/java/org/bouncycastle/math/raw/test/AllTests.java
@@ -978,7 +978,7 @@ b95b65abf3746d6e9481f2c88cd03b38792fea2a1c355d8a266f2110e2ee82c9  core/src/main/
 6e7e9b2b1bb7e901b474d50f155f351bc88a59a303cda6ec0905bdf9ce8232d0  core/src/main/java/org/bouncycastle/asn1/ASN1Sequence.java
 6bc7f93a8993ceb188225aad2e06c38f62ad439ad2d056ebc4451910a6313540  core/src/main/java/org/bouncycastle/asn1/DefiniteLengthInputStream.java
 8eb388816e4ceb92c7108568bfcfdbdd65e6c28ea471b5d11acd1d2060202c46  core/src/main/java/org/bouncycastle/asn1/DERExternalParser.java
-6f45e89089ef68210633bbfa170fd2fcebe200c0fd44d8c01bfc6b8a0af868db  core/src/main/java/org/bouncycastle/asn1/BERBitString.java
+2808c0d7797307ee6839519b4f966933b9c441e68568bbe8b797ef19201ad947  core/src/main/java/org/bouncycastle/asn1/BERBitString.java
 95f0b9c359e72e442e3d7b04593fd7ed3a86500025ec49d566ae8eaef9479f78  core/src/main/java/org/bouncycastle/asn1/ASN1UTF8String.java
 cefaa3295891a185d59d3daae6a2cfc861e30e2c979ee86ef6860b2617250f31  core/src/main/java/org/bouncycastle/asn1/microsoft/MicrosoftObjectIdentifiers.java
 dcf545bc358a1c1931c5ff499abbbfcbe4a00405d6332f47caae6a962edcf993  core/src/main/java/org/bouncycastle/asn1/DERUTF8String.java
@@ -1023,7 +1023,7 @@ dc89b2df8465f0b54ab7c64e09d897aaa19ba9f2209b701aa2515dcd4440c659  core/src/main/
 cdb5d65c61bcc9860e1f6418ee32fe4398c9f2b272028ecb1c9d1fa594de89ab  core/src/main/java/org/bouncycastle/asn1/nsri/NSRIObjectIdentifiers.java
 102dfff796cf5e4549e8f2e86cb828e83f7f7840e3e54a18e7e3ca18288af956  core/src/main/java/org/bouncycastle/asn1/StreamUtil.java
 2479c35d36e3a20b83f641f21711975f3be1c3dd2bbad15d20d8cb370936414f  core/src/main/java/org/bouncycastle/asn1/DERUniversalString.java
-0efadc0d3bbb8f704839918e39a1d13358d8355c98571c520e806d5109dfe347  core/src/main/java/org/bouncycastle/asn1/BEROctetString.java
+0eb868c0efd78aedd2eda1031f4d0e40426e8524d3a2e1883c260639bd40a1f7  core/src/main/java/org/bouncycastle/asn1/BEROctetString.java
 4b6aa577b5c9b59d8a6935ce1cefe87ae3e1e0197974894ebcd659d40a95aa1b  core/src/main/java/org/bouncycastle/asn1/DLExternal.java
 ce0116dec1a0c4eca9de8995e5b118835180b0ebb584c12dc1ae29af403a4488  core/src/main/java/org/bouncycastle/asn1/iana/IANAObjectIdentifiers.java
 100d0c6bc727df48a0ec1a4bcdf5276b2beaf02a109d146cad34c33345e6f21d  core/src/main/java/org/bouncycastle/asn1/iso/ISOIECObjectIdentifiers.java

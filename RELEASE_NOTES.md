@@ -154,6 +154,10 @@ Date: 2026, TBD.
   per message. The native AES-CCM applies the same rule. The AESCCMMAC Mac, like the GMAC Macs,
   returns the same tag again for identical input under the same nonce and throws
   `IllegalStateException` for different input (bc-java 61f866c65e, 8c89987348, github #2562).
+- The `BERBitString` and `BEROctetString` constructors taking a segment limit accepted one too
+  small to carry any data - below 2 for a BIT STRING, below 1 for an OCTET STRING - and encoding
+  such an object then ran until memory was exhausted or failed with an unchecked exception. Such a
+  limit is now rejected with an `IllegalArgumentException` (bc-java 242a5c21b2).
 
 **Provider (prov).**
 
