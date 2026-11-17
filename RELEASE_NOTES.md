@@ -158,6 +158,10 @@ Date: 2026, TBD.
   small to carry any data - below 2 for a BIT STRING, below 1 for an OCTET STRING - and encoding
   such an object then ran until memory was exhausted or failed with an unchecked exception. Such a
   limit is now rejected with an `IllegalArgumentException` (bc-java 242a5c21b2).
+- Initialising `NaccacheSternEngine` for decryption raised g to an exponent derived from phi(n),
+  the private key, with a bare `BigInteger.modPow` for every lookup table entry. Each table is now
+  built from one blinded exponentiation by fixed-time multiplication, which also makes
+  initialisation over 20 times faster (bc-java c8173d338a).
 
 **Provider (prov).**
 

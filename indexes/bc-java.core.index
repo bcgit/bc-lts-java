@@ -4,7 +4,7 @@ a1030b53b4c177d76126cddfb148e9545c16b61e76519b7ed3e70dfd25708f88  core/src/test/
 6469b8fb071fdeafa0a9f994a7029dea8518cd8e3e0e537cb2e5a60d7a67a3ee  core/src/test/java/org/bouncycastle/crypto/test/RIPEMD128HMacTest.java
 7ca5cc79f0a5fd68ce43a5bba4c13d33edb8b375e788b964c3931b5018a991e7  core/src/test/java/org/bouncycastle/crypto/test/SHA1DigestTest.java
 58e28ef5d6a6e03df51f550f02767d8f04f6108213a98c99d71c0f0df1a47a5b  core/src/test/java/org/bouncycastle/crypto/test/AESTest.java
-6d52892f93a392a1496d80d818348d95a510da525d962f5133132bc62e439dec  core/src/test/java/org/bouncycastle/crypto/test/NaccacheSternTest.java
+20a9a8edc7bfecc1c418e037ab63c8f0afb0a4f273727788594388e38ef77839  core/src/test/java/org/bouncycastle/crypto/test/NaccacheSternTest.java
 d9219c02f99fa7d262a56ef6ddd03ace0cbce6eb05c63343dea2561b63d582d9  core/src/test/java/org/bouncycastle/crypto/test/KDFFeedbackGeneratorTest.java
 031074b190ab38f673d5808f9af25a8aca25e3ef007c9b64e0dd2a5f12209814  core/src/test/java/org/bouncycastle/crypto/test/speedy/ThroughputTest.java
 ff4c6f3788893478f888c034c6d2788d594efc7c35a6a1201de77dcdf3eab20b  core/src/test/java/org/bouncycastle/crypto/test/speedy/MacThroughputTest.java
@@ -467,7 +467,7 @@ b62a809becc555cf6e2928cfe90f22da6662f2416e6391c5f17678906b5367ce  core/src/main/
 3570622d21a10edfd2e942339dd73fb37bd1ff16e838ae7b34acb84bb32830fe  core/src/main/java/org/bouncycastle/crypto/engines/DESedeEngine.java
 9a56731035188f29a1a5890394418da4722ff42f179a740ce2a6dc895c306ad5  core/src/main/java/org/bouncycastle/crypto/engines/CamelliaLightEngine.java
 da0db2cebf6c34a507b81dc232f2dc8fe62bd1341a25a41c1f86bf07dd9eed4e  core/src/main/java/org/bouncycastle/crypto/engines/RC2WrapEngine.java
-74d34161d220438cd6370459041d824fc8f7d8f48a8ca3953b8659f79c6ee5e7  core/src/main/java/org/bouncycastle/crypto/engines/NaccacheSternEngine.java
+17b48563401c2c502d2cfb3ec37aade7372ca30ff5f8675e139cfbdd5860c0b6  core/src/main/java/org/bouncycastle/crypto/engines/NaccacheSternEngine.java
 bdaf28f3415282c177bb067d89da724355b4b377c58d471c758841d20713bab1  core/src/main/java/org/bouncycastle/crypto/engines/CamelliaEngine.java
 f1f0361536a14cdcbcff1b441bfa2e151c38db26964d6232133bf02f2f923894  core/src/main/java/org/bouncycastle/crypto/engines/NullEngine.java
 3d4206597d9f3d95ea8e43bfaf97c7e09ddccf8f144635e24dfd3727dd6f1a58  core/src/main/java/org/bouncycastle/crypto/engines/RC2Engine.java
