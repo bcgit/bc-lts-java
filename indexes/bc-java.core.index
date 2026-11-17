@@ -1165,7 +1165,7 @@ c0e7a80d8c26fe2c73ccf74acfef875a46c4430bd501132a0c3681ae1a99c275  core/src/main/
 eca332583dccc5b25f52123de163d577396dc0ee2d64e40409cac4fb225bac43  core/src/main/java/org/bouncycastle/asn1/bc/EncryptedObjectStoreData.java
 e05d39e6790795115d3bf3404ca09f5265030ccd8b86fd5dae487476a7dceb2d  core/src/main/java/org/bouncycastle/asn1/bc/ObjectStoreData.java
 0ee318826006448d313116d134ff1ddf9bab576304f1044b86371c0b8efe6b6f  core/src/main/java/org/bouncycastle/asn1/bc/ExternalValue.java
-dbe5709d9fce0679c8c9413c854e8dca794b47fadc38cec280dae93a75756df2  core/src/main/java/org/bouncycastle/asn1/bc/BCObjectIdentifiers.java
+cd882374c2725eaddbef306db3420b30860446472d9043949665feca2617d0ed  core/src/main/java/org/bouncycastle/asn1/bc/BCObjectIdentifiers.java
 94af0368d411ce993c3c00b76f1c4c936c52af6159a6faceffeb13a1e8d1a9aa  core/src/main/java/org/bouncycastle/asn1/bc/PbkdMacIntegrityCheck.java
 240b6973756546119ccb5fc27313289621bb277708ccf7ad62999d198a24e64a  core/src/main/java/org/bouncycastle/asn1/anssi/ANSSINamedCurves.java
 1ef4a7a394e70faf8277e3c6ecb903184a8f3d37da1b96cfb6440377e8402635  core/src/main/java/org/bouncycastle/asn1/anssi/ANSSIObjectIdentifiers.java

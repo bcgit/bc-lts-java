@@ -743,4 +743,11 @@ public interface BCObjectIdentifiers
     ASN1ObjectIdentifier ntruplus768 = pqc_kem_ntruplus.branch("1");
     ASN1ObjectIdentifier ntruplus864 = pqc_kem_ntruplus.branch("2");
     ASN1ObjectIdentifier ntruplus1152 = pqc_kem_ntruplus.branch("3");
+
+    /**
+     * attributes(6) - CMS/S-MIME attribute types
+     * <p>
+     * 1.3.6.1.4.1.22554.6
+     */
+    ASN1ObjectIdentifier bc_attr = bc.branch("6");
 }
