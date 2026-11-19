@@ -459,7 +459,7 @@ e968cdfe443c363309995eac6e8f84ddb9bf2196deee74eab1eb3620480ba6a4  prov/src/main/
 19cfec35fdcc29f5eb26dccf3cb370e559ab4fe414b914c076fbd2f09db2abb9  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/bcfks/BcFKSKeyStoreSpi.java
 7f6cbf84106ad5bfe9a1f45f3d17048d90a30b0a23a20feb64314173dfc4fe3f  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/util/AdaptingKeyStoreSpi.java
 7e98103060338043d7aaa012949ebc855909ba7a547f64f218371ae27099eb2c  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/util/ParameterUtil.java
-cb59e9b83b037096d0f93419831ceba43cb564c7faa0e3aaa9c998b32860ba11  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/util/JKSKeyStoreSpi.java
+664625725b010afe907ee719f0a02f18d0b35ed837dd207b99a94da5f5f3a5a1  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/util/JKSKeyStoreSpi.java
 0cdc1321a9e413b1b583e12682d3f9374f3cea093e02e9b4c893dd71c8ffd5ac  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/PKCS12.java
 df32f579426cc594e78da1f2fd845f63c523bb04f451de0997e54e68f4165bd2  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/bc/BcKeyStoreSpi.java
 5ee3a767d0cf7c2cd36ecbd790ea9005622cde7df90b23159063d64ebb8c3db9  prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/pkcs12/PKCS12KeyStoreSpi.java
@@ -645,7 +645,7 @@ ab9d59a89e03f6ec479268787d05a824ab3464b4d3f216b0e04800893513cd15  prov/src/main/
 b9e3aacf7c8d76fb72f25cce63e5b28672ef34aa6304399d96141c9400a2e638  prov/src/test/java/org/bouncycastle/jce/provider/test/PBEIterationCountTest.java
 222126b64a09e68bab90f57d6b11da1db5b517c1283fcfc97ba461e91caf4db1  prov/src/test/jdk25/org/bouncycastle/util/utiltest/PackMRTest.java
 b79c486f5fb70cbeb2686df0ab932c844779cefef1d896baebb86e75be641b51  prov/src/test/jdk25/org/bouncycastle/util/utiltest/AllTests25.java
-d29dee8274be67482789eb63b217bb6af1120ca1d0cae893c1baab9ac656ee50  prov/src/test/java/org/bouncycastle/jce/provider/test/JKSStoreTest.java
+9c008706783da8d9d39e9038af2d90b1efb196eeedddc2e308a4d6631fa7a34c  prov/src/test/java/org/bouncycastle/jce/provider/test/JKSStoreTest.java
 50815ac07403f63b5bb8c1e0a204240bc551b9abaf05f811cdabd20f6319d3bf  prov/src/test/java/org/bouncycastle/jce/provider/test/KeyStoreLoadTest.java
 a269f4e1060fa1bd8e3b46d3af5870363c3b835db681b53409a58d5a1fe9a2d4  prov/src/test/java/org/bouncycastle/jce/provider/test/PKCS12SecretKeyStoreTest.java
 d48a10d8c6b89e70c0a2913444ec5a7ecf28d3e98e3d83b9731c398b79749419  prov/src/test/java/org/bouncycastle/jce/provider/test/KeyAgreementInitParametersTest.java

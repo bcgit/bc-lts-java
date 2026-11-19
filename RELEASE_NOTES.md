@@ -165,6 +165,10 @@ Date: 2026, TBD.
 
 **Provider (prov).**
 
+- The JKS reader used by the FIPS and IFIPS key store types, and by PKCS12 with
+  `keystore.type.compat` set, allocated whatever certificate length a store declared, so a crafted
+  store could exhaust memory. A length that is negative or exceeds the store is now refused with an
+  `EOFException` (bc-java 8da3ab1bc3).
 - The DSA, ECDSA, ECNR, SM2, DSTU 4145, GOST R 34.10 and RSASSA-PSS Signature services went on
   using the SecureRandom of an earlier `initSign(key, random)` after a later `initSign(key)`, which
   now takes the default random source; RSASSA-PSS also stopped using the random given to initSign
