@@ -162,6 +162,10 @@ Date: 2026, TBD.
   the private key, with a bare `BigInteger.modPow` for every lookup table entry. Each table is now
   built from one blinded exponentiation by fixed-time multiplication, which also makes
   initialisation over 20 times faster (bc-java c8173d338a).
+- A dNSName with a wildcard in its leftmost label, such as `*.example.com` or `b*.example.com`,
+  escaped an excluded name constraint for a host one label below its base, such as
+  `bar.example.com`, which hostname checking would then accept. Such names are now excluded
+  (bc-java c285ee5779).
 
 **Provider (prov).**
 
