@@ -169,6 +169,10 @@ Date: 2026, TBD.
 
 **Provider (prov).**
 
+- The JCE DH KeyAgreement compared only p and g with the peer's key, so when its own key had a
+  subgroup order q, a peer key without one (from a `DHPublicKeySpec`) was not checked against it,
+  and a peer value of small order could reveal part of the private value. The peer's value is now
+  checked against the key's q. This affected all earlier releases (bc-java 7d04b744a4).
 - The JKS reader used by the FIPS and IFIPS key store types, and by PKCS12 with
   `keystore.type.compat` set, allocated whatever certificate length a store declared, so a crafted
   store could exhaust memory. A length that is negative or exceeds the store is now refused with an
