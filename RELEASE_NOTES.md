@@ -246,6 +246,9 @@ Date: 2026, TBD.
 
 **CMS, PKIX and EST (pkix).**
 
+- `CMSAuthenticatedDataGenerator` gave its unauthenticated attribute generator an empty parameter
+  map from 2.73.6, even when a digest was used; it now gets the same parameters as the
+  authenticated attributes, as `CMSAuthenticatedDataStreamGenerator` always did (bc-java 8d4b9a1113).
 - The RFC 9709 content-encryption `AlgorithmIdentifier`, which carries the real algorithm inside
   the parameters of an outer id-alg-cek-hkdf-sha256, was unwrapped at only some of the points where
   a CMS recipient makes a decision about it. Key-size validation in the KEK, RSA-KTS and KEM
