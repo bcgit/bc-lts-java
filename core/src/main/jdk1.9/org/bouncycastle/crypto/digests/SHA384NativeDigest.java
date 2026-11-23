@@ -60,9 +60,11 @@ class SHA384NativeDigest
     @Override
     public String getAlgorithmName()
     {
-        try {
-        return "SHA-384";
-        } finally
+        try
+        {
+            return "SHA-384";
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }
@@ -71,9 +73,11 @@ class SHA384NativeDigest
     @Override
     public int getDigestSize()
     {
-        try {
-        return getDigestSize(nativeRef.getReference());
-        } finally
+        try
+        {
+            return getDigestSize(nativeRef.getReference());
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }
@@ -83,9 +87,11 @@ class SHA384NativeDigest
     @Override
     public void update(byte in)
     {
-try {
+try
+{
         update(nativeRef.getReference(), in);
-} finally
+}
+finally
 {
     Reference.reachabilityFence(this);
 }
@@ -95,9 +101,11 @@ try {
     @Override
     public void update(byte[] input, int inOff, int len)
     {
-        try {
-        update(nativeRef.getReference(), input, inOff, len);
-        } finally
+        try
+        {
+            update(nativeRef.getReference(), input, inOff, len);
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }
@@ -107,9 +115,11 @@ try {
     @Override
     public int doFinal(byte[] output, int outOff)
     {
-        try {
-        return doFinal(nativeRef.getReference(), output, outOff);
-        } finally
+        try
+        {
+            return doFinal(nativeRef.getReference(), output, outOff);
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }
@@ -119,9 +129,11 @@ try {
     @Override
     public void reset()
     {
-        try {
-        reset(nativeRef.getReference());
-        } finally
+        try
+        {
+            reset(nativeRef.getReference());
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }
@@ -131,9 +143,11 @@ try {
     @Override
     public int getByteLength()
     {
-        try {
-        return getByteLength(nativeRef.getReference());
-        } finally
+        try
+        {
+            return getByteLength(nativeRef.getReference());
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }
@@ -149,10 +163,12 @@ try {
     @Override
     public void reset(Memoable other)
     {
-        try {
-        SHA384NativeDigest dig = (SHA384NativeDigest) other;
-        restoreFullState(nativeRef.getReference(), dig.getEncodedState(), 0);
-        } finally
+        try
+        {
+            SHA384NativeDigest dig = (SHA384NativeDigest) other;
+            restoreFullState(nativeRef.getReference(), dig.getEncodedState(), 0);
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }
@@ -161,12 +177,14 @@ try {
 
     public byte[] getEncodedState()
     {
-        try {
-        int l = encodeFullState(nativeRef.getReference(), null, 0);
-        byte[] state = new byte[l];
-        encodeFullState(nativeRef.getReference(), state, 0);
-        return state;
-        } finally
+        try
+        {
+            int l = encodeFullState(nativeRef.getReference(), null, 0);
+            byte[] state = new byte[l];
+            encodeFullState(nativeRef.getReference(), state, 0);
+            return state;
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }
@@ -177,9 +195,11 @@ try {
 
     void restoreFullState(byte[] encoded, int offset)
     {
-        try {
-        restoreFullState(nativeRef.getReference(), encoded, offset);
-        } finally
+        try
+        {
+            restoreFullState(nativeRef.getReference(), encoded, offset);
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }

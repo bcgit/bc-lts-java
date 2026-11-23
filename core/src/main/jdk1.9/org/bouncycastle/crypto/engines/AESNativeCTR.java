@@ -291,7 +291,8 @@ public class AESNativeCTR
             }
 
             reset(referenceWrapper.getReference());
-        } finally
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }

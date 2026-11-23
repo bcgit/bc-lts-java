@@ -239,7 +239,7 @@ The native paths may **buffer** input differently than pure-Java implementations
 
 ### Lint / static checks
 
-- **Checkstyle 9.0** runs as part of `build` against `main` source sets only (not tests), config in `config/checkstyle/checkstyle.xml`, plus a custom `methodchecker.jar`. CI failures here are real — don't suppress.
+- **Checkstyle 14.0.0** (matching bc-java) runs as part of `build` against `main` source sets only (not tests, and not the `src/main/jdk*` multi-release sets), config in `config/checkstyle/checkstyle.xml`, plus a custom `methodchecker.jar`. CI failures here are real — don't suppress. The multi-release sets have their own tasks (`:core:checkstyleJava9`, `:prov:checkstyleJava11`, ...) that `build` does not run; run them by hand after editing an overlay. Checkstyle 9.0 could not parse `module-info.java`, so the `checkstyleJava9` tasks only work from 10.x on.
 - **`io.spring.nohttp`** plugin is applied at the root (`build.gradle:11,64`) and forbids non-HTTPS URLs in source/resources. Failures look superficially like checkstyle failures but come from a separate task — fix the URL, don't suppress.
 
 ### Versioning & jar names

@@ -265,7 +265,8 @@ class AESNativeCBC
             MultiBlockCipher eng = AESEngine.newInstance();
             eng.init(encrypting, new KeyParameter(referenceWrapper.oldKey));
             return eng;
-        } finally
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }

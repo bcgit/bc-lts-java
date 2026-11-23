@@ -497,7 +497,8 @@ class AESNativeGCM
                 throw new IllegalStateException("GCM is uninitialized");
             }
             setBlocksRemainingDown(refWrapper.getReference(), value);
-        } finally
+        }
+        finally
         {
             Reference.reachabilityFence(this);
         }
