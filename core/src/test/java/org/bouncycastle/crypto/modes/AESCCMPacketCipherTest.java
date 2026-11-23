@@ -360,7 +360,7 @@ public class AESCCMPacketCipherTest
                 for (int jitter = 0; jitter < 2; jitter++)
                 {
 
-                    ccmModeCipherEnc.reset();
+                    ccmModeCipherEnc = newReference(cp);
                     byte[] msg = new byte[t + jitter];
                     secureRandom.nextBytes(msg);
 
@@ -411,6 +411,18 @@ public class AESCCMPacketCipherTest
         }
     }
 
+
+    /**
+     * A fresh Java CCM reference cipher for each expected value: CCMBlockCipher refuses a second
+     * encryption under one key and nonce without a new init, and these tests deliberately re-use
+     * the nonce across messages to compare against the packet cipher.
+     */
+    private static CCMModeCipher newReference(CipherParameters cp)
+    {
+        CCMModeCipher c = new CCMBlockCipher(new AESEngine());
+        c.init(true, cp);
+        return c;
+    }
 
     /**
      * Tests operation of packet cipher where input and output arrays are the same
@@ -465,7 +477,7 @@ public class AESCCMPacketCipherTest
 
                     // Generate the expected cipher text from java CCM mode
                     byte[] expectedCText = new byte[ccmModeCipherEnc.getOutputSize(msg.length)];
-                    ccmModeCipherEnc.reset();
+                    ccmModeCipherEnc = newReference(cp);
                     ((CCMBlockCipher)ccmModeCipherEnc).processPacket(msg, 0, msg.length, expectedCText, 0);
 
 
