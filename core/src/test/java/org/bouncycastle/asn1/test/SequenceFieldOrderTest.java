@@ -1380,7 +1380,7 @@ public class SequenceFieldOrderTest
         final ASN1Encodable octets = new DEROctetString(new byte[8]);
         final ASN1ObjectIdentifier oid = new ASN1ObjectIdentifier("1.2.3.4");
         ASN1Encodable type = new TypeOfBiometricData(TypeOfBiometricData.PICTURE);
-        ASN1Encodable uri = new DERIA5String("http://example.com");
+        ASN1Encodable uri = new DERIA5String("https://example.com");
 
         Parser p = new Parser()
         {

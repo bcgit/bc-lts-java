@@ -36,7 +36,7 @@ public class ISISMTTSequenceFieldOrderTest
 
     private static final ASN1Encodable ONE = new ASN1Integer(1);
     private static final ASN1Encodable OID = new ASN1ObjectIdentifier("1.2.3.4");
-    private static final ASN1Encodable URL = new DERIA5String("http://example.com");
+    private static final ASN1Encodable URL = new DERIA5String("https://example.com");
     private static final ASN1Encodable TEXT = new DERUTF8String("text");
     private static final ASN1Encodable ITEMS = new DERSequence(new DERUTF8String("item"));
     private static final ASN1Encodable OIDS = new DERSequence(OID);
