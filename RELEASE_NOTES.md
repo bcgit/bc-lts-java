@@ -472,6 +472,12 @@ Date: 2026, TBD.
   with `ContextUtil.getBCSSLContext()`; and `Properties.JSSE_USE_NAMED_GROUPS_ORDER` naming the
   `org.bouncycastle.jsse.useNamedGroupsOrder` system property.
 
+### 2.1.4 Additional Notes
+
+- DH private keys, and so DH, MQV and DHU key agreement, now refuse domain parameters whose q is
+  not prime, as SP 800-56A requires; with a composite q the subgroup check on a peer's value admits
+  small-order elements. Each q is tested once (bc-java 089b5f09dd).
+
 <a id="r2rv73dot13"></a>
 
 ### 2.2.1 Version

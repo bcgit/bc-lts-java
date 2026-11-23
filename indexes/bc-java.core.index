@@ -24,7 +24,7 @@ af75b668624a4f8994f9f49ff0b3b6b718d4b4cb1e65973a04415da791c7dcda  core/src/test/
 b39cf2f400c42ec722c5c5195cf77fab6c87c636b677a57c03852ddc45139d3d  core/src/test/java/org/bouncycastle/crypto/test/CAST6Test.java
 7f1c8c6ca80cd2b26b0baf8c5053c27fc000380e5b5f6639fc8487c4408e1046  core/src/test/java/org/bouncycastle/crypto/test/ISO9796Test.java
 51027b3209bc76192400d44503344e98653d03a0e2506b50022440b98e45806e  core/src/test/java/org/bouncycastle/crypto/test/SM2EngineTest.java
-57236a5c153e9abb1e83da8c333c92fb1e0b40a93abe009a100e6be6bbf6e98e  core/src/test/java/org/bouncycastle/crypto/test/DHTest.java
+cc6c1715bbff59e509b090bcec4599968bbb4f63f519a125dc48be9e946b935f  core/src/test/java/org/bouncycastle/crypto/test/DHTest.java
 f3e9a19fccc250557d1eb9ef627d9bb6e5242e0627ff332ed678567114044a8b  core/src/test/java/org/bouncycastle/crypto/test/Grain128AEADTest.java
 a4de392f421044dd5105e4f4b39cf9d33f0298671c33d43f920ed9b88988041c  core/src/test/java/org/bouncycastle/crypto/test/XSalsa20Test.java
 42977f5d4b38cc2b21d8023eba879128c9183a1899303a926bb8f985115af838  core/src/test/java/org/bouncycastle/crypto/test/SHAKEDigestTest.java
@@ -678,7 +678,7 @@ efd113eac8784525b33a2d2ec8de331e9ec31f7a50ba615dba4d542e5e16d1f7  core/src/main/
 cc5cf5ccca36fb706b409440e6003cd97cc36980fd2fcc1a33a758121f2b688e  core/src/main/java/org/bouncycastle/crypto/params/ECKeyGenerationParameters.java
 38cc24a223bfb6e92170365d0aee54ba5030c07cc5a1a5d25329277003ff5f26  core/src/main/java/org/bouncycastle/crypto/params/ECGOST3410Parameters.java
 c4508a2600874973b97f455057e428417b6c87135e85c955e91a07feff335796  core/src/main/java/org/bouncycastle/crypto/params/DSAKeyGenerationParameters.java
-873dc2acfef4cf03fe7fb1b6d34eb02d19e5a9dd0e47b2f4834c710425bcc4ed  core/src/main/java/org/bouncycastle/crypto/params/DHPrivateKeyParameters.java
+c3835d592f58337e03daf16da578fc853e480897daefb5b00008801af467e82b  core/src/main/java/org/bouncycastle/crypto/params/DHPrivateKeyParameters.java
 d9e0bcc9595089218a04becaecec644a4e34c0832649164d4c42bed0dbe9010f  core/src/main/java/org/bouncycastle/crypto/params/SkeinParameters.java
 961f1e214f56f7e20aa0a641a3a20821ee08229eb644b843071037b34e0c8625  core/src/main/java/org/bouncycastle/crypto/params/RSABlindingParameters.java
 9ed58656faf31e69b5c1165b0da2742c86d705529d4589fbca94887e9a00b4f8  core/src/main/java/org/bouncycastle/crypto/params/DHKeyGenerationParameters.java

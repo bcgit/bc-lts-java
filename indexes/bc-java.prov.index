@@ -7,7 +7,7 @@ d30f895076f4f0563f54c6c1c973251b33b554f1ed76325581a93c8770d3dd33  prov/src/test/
 79c8f1ec564256acc18382279bbf2e4a5504e311703010ef53337b3d144a3ee3  prov/src/test/java/org/bouncycastle/jce/provider/test/EdECTest.java
 353fd056b1fa42522c9343e0854b95d1bbf8e0f7e6be1cd30690bdb4997ad812  prov/src/test/java/org/bouncycastle/jce/provider/test/ThreefishTest.java
 c09854807fe9e367b824391abab83f17b53440182a2d90a648cc9572d8b4fa61  prov/src/test/java/org/bouncycastle/jce/provider/test/AllTests.java
-7704c31f046053c6c06882024234c711dabeb4f93394bbbc271ee9c42b8c76a8  prov/src/test/java/org/bouncycastle/jce/provider/test/DHTest.java
+ed9dae43902621af6d4f2497266669d00af03a7f4aee0c131cc7ae600e5dea7d  prov/src/test/java/org/bouncycastle/jce/provider/test/DHTest.java
 995b3b2294f2347bc3b6213b0b2cd2ea60decaafb4a076374ac9fd43c33d7037  prov/src/test/java/org/bouncycastle/jce/provider/test/ImplicitlyCaTest.java
 e564414afc359202722d5f1cd40ee93d84c117462c6c1fbb14e2ba3cae64d607  prov/src/test/java/org/bouncycastle/jce/provider/test/CipherStreamTest2.java
 9ac898632b4593be09aa4ce9da91549318c6a432dbc6ef54ca3c0c913fd526b6  prov/src/test/java/org/bouncycastle/jce/provider/test/PKIXPolicyMappingTest.java
@@ -357,7 +357,7 @@ b98c48fd68c477229200abfc6114be0ce2f5e6135f16784b9320ceb9fab2911f  prov/src/main/
 aa87bd6677408f5a910e07687e65c88f0c1bb20b121b2d43c72509064bd5e3f8  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/dh/BCDHPublicKey.java
 ae42adedb9723da3d60f25042f37974f78cf33a396087b10c225095669bf197b  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/dh/AlgorithmParametersSpi.java
 f8645704a6a3a52f49b4db9cd9028d44de4373d973576a1be2b3823f0d629379  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/dh/BCDHPrivateKey.java
-f2b0b99508969b6c962ad9e52b127d1677332b8eb306714ee44c700e1bc5f5c8  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/dh/KeyAgreementSpi.java
+e0939419849751ed7ade86e14b667cd80b47f88b798f35badde7a6b642df895c  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/dh/KeyAgreementSpi.java
 f61d7261a581e8b40262717505680b8aee7ef16be0c4fe9e91cfcf7e0a8db4fc  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/dh/IESCipher.java
 ff9b237735f1bdd252df930756e2746f63a0fa18e3980b3cd2f56eb1bafa870b  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/dh/KeyPairGeneratorSpi.java
 9afbf798b82a2ef1f3f4cf5173ad814e25676abbdc93ebab15ef1ee3623d69b9  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/dh/KeyFactorySpi.java
