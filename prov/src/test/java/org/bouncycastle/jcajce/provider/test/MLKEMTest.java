@@ -79,11 +79,11 @@ public class MLKEMTest
         throws Exception
     {
         KeyFactory kFact = KeyFactory.getInstance("ML-KEM", "BC");
-        KeyPairGenerator kpGen512 = KeyPairGenerator.getInstance("ML-KEM-512");
+        KeyPairGenerator kpGen512 = KeyPairGenerator.getInstance("ML-KEM-512", "BC");
         KeyPair kp512 = kpGen512.generateKeyPair();
-        KeyPairGenerator kpGen768 = KeyPairGenerator.getInstance("ML-KEM-768");
+        KeyPairGenerator kpGen768 = KeyPairGenerator.getInstance("ML-KEM-768", "BC");
         KeyPair kp768 = kpGen768.generateKeyPair();
-        KeyPairGenerator kpGen1024 = KeyPairGenerator.getInstance("ML-KEM-1024");
+        KeyPairGenerator kpGen1024 = KeyPairGenerator.getInstance("ML-KEM-1024", "BC");
         KeyPair kp1024 = kpGen1024.generateKeyPair();
 
         tryKeyFact(KeyFactory.getInstance("ML-KEM-512", "BC"), kp512, kp768, "2.16.840.1.101.3.4.4.2");

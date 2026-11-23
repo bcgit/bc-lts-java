@@ -91,7 +91,7 @@ public class ExternalKeyTest
     private void checkCertificateDilithium()
         throws Exception
     {
-        KeyPairGenerator kpGen = KeyPairGenerator.getInstance("ML-DSA-87");
+        KeyPairGenerator kpGen = KeyPairGenerator.getInstance("ML-DSA-87", "BC");
 
         KeyPair kp = kpGen.generateKeyPair();
 

@@ -115,7 +115,7 @@ public class SLHDSATest
     public void testKeyFactory()
         throws Exception
     {
-        KeyPairGenerator kpGen44 = KeyPairGenerator.getInstance("ML-DSA-44");
+        KeyPairGenerator kpGen44 = KeyPairGenerator.getInstance("ML-DSA-44", "BC");
         KeyPair kp44 = kpGen44.generateKeyPair();
 
         KeyFactory kFact = KeyFactory.getInstance("HASH-SLH-DSA", "BC");
