@@ -250,6 +250,10 @@ Date: 2026, TBD.
 
 **CMS, PKIX and EST (pkix).**
 
+- `PKMACBuilder` accepted a negative iteration count from a CMP `PBMParameter`, which the ceiling
+  added in 2.73.12 did not catch, so `Integer.MIN_VALUE` drove the iterated hash about 2^31 times
+  before the MAC was checked. A count that is not positive, or does not fit an int, is now refused
+  with an `IllegalArgumentException` (bc-java b7b3916050).
 - `CMSAuthenticatedDataGenerator` gave its unauthenticated attribute generator an empty parameter
   map from 2.73.6, even when a digest was used; it now gets the same parameters as the
   authenticated attributes, as `CMSAuthenticatedDataStreamGenerator` always did (bc-java 8d4b9a1113).

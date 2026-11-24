@@ -65,7 +65,7 @@ f32563a904319fe0275efeba531f4fc813ae2a42654d9f209948ed8d06e0ebf0  pkix/src/test/
 94061ddfa7bec7b4dcfec6a8708590421b2a78ea72fd5f61f30a805bf9ab4e25  pkix/src/test/java/org/bouncycastle/cert/ocsp/test/OCSPTest.java
 ad576edde7523b61eb5f16f4c50e57b271255037145b6381ac4bf949cf80d314  pkix/src/test/java/org/bouncycastle/cert/ocsp/test/OCSPTestUtil.java
 742e4a28d9874ad8c03e837e434785986052853135ccd83f0e264e12eaea91bc  pkix/src/test/java/org/bouncycastle/cert/cmp/test/AllTests.java
-74f281736c9b9f7e4f356476a94b4894be8acc621bec24004ad3d46841f76e78  pkix/src/test/java/org/bouncycastle/cert/crmf/test/AllTests.java
+5a9f064b0f318e6ad62fa9e4b0cb18231ed2983b7bc26168b9c518c243c8ae13  pkix/src/test/java/org/bouncycastle/cert/crmf/test/AllTests.java
 e094b8b6c3f49a02621d16e9884d86d47f4009f896181196dbcaae82da4c690e  pkix/src/test/java/org/bouncycastle/mozilla/test/AllTests.java
 63d8362b2bcb74221bc83cbf3532187ab3a7bc68dad2ad67b2a0e0c936715760  pkix/src/test/java/org/bouncycastle/mozilla/test/SPKACTest.java
 f536a525722a7121c979fa3365b155cdcfb572aaebb34c52e2a2808f6358cde9  pkix/src/test/java/org/bouncycastle/pkcs/test/AllTests.java
@@ -463,7 +463,7 @@ b1704f93e3eca37d6867587426b475754c28d47acaa6447c4c2e46812f3aff8b  pkix/src/main/
 b1fc0c6bbd9db3151cdf78f39fdfb2fc35488b9c0721c8e9d35b3084f816f1f4  pkix/src/main/java/org/bouncycastle/cert/crmf/PKMACValuesCalculator.java
 a2c9903b6f4b008203c912ad602d206925574fb85dff3aba7a08c6b282b41623  pkix/src/main/java/org/bouncycastle/cert/crmf/CertificateResponseBuilder.java
 ab6a34f5adabe6e6310f3c8e2bd0b5d1d0868bb5a6c8df594c97154d785c22c7  pkix/src/main/java/org/bouncycastle/cert/crmf/CertificateReqMessages.java
-d87bf638611d55cd5d73805bd6aa0e686aa1b844b54f1478659a8776b7fb0c61  pkix/src/main/java/org/bouncycastle/cert/crmf/PKMACBuilder.java
+e470cd43edc8751bf4aaf8ed140d0b5fe71070d592987a83ed16b2399bd7de55  pkix/src/main/java/org/bouncycastle/cert/crmf/PKMACBuilder.java
 84c9995485390e807511e9c1c9567c05a5ccabcec067daa7378bf2733e0825d3  pkix/src/main/java/org/bouncycastle/cert/crmf/EncryptedValueParser.java
 148218d72c7bb096480dfc671985d5c1608eac750f19e172575a14a9944cbf54  pkix/src/main/java/org/bouncycastle/cert/crmf/ProofOfPossessionSigningKeyBuilder.java
 7cd778745e02be29f9f855c8341dc45704ef0bbd99e9576bbc3668fea2047bc7  pkix/src/main/java/org/bouncycastle/cert/crmf/CRMFRuntimeException.java
