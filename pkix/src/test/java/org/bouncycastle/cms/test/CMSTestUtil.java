@@ -753,4 +753,109 @@ public class CMSTestUtil
         
         return bOut.toByteArray();
     }
+
+    public interface Timed
+    {
+        void run()
+            throws Exception;
+    }
+
+    /**
+     * Check that the large case, eight times the input of the small one, takes less than 24 times as
+     * long. The two are timed alternately, so a burst of load from the parallel test forks lands on
+     * both rather than on whichever happened to be running, and the fastest of five rounds is kept.
+     * A noisy comparison is repeated before it is reported: quadratic work grows about sixty-four
+     * times and so fails every attempt.
+     */
+    public static void assertLinearGrowth(String what, Timed small, Timed large)
+        throws Exception
+    {
+        long smallTime = 0;
+        long largeTime = 0;
+        for (int attempt = 0; attempt != 3; attempt++)
+        {
+            smallTime = Long.MAX_VALUE;
+            largeTime = Long.MAX_VALUE;
+            for (int round = 0; round != 5; round++)
+            {
+                smallTime = Math.min(smallTime, timeOf(small));
+                largeTime = Math.min(largeTime, timeOf(large));
+            }
+            if (largeTime < 24 * smallTime)
+            {
+                return;
+            }
+        }
+        assertLinearGrowth(what, smallTime, largeTime);
+    }
+
+    /**
+     * The time of one run, repeating it for at least 20ms so that a short run still measures
+     * something on the millisecond clock nanoTime() falls back to.
+     */
+    private static long timeOf(Timed timed)
+        throws Exception
+    {
+        long start = nanoTime();
+        long elapsed;
+        int count = 0;
+        do
+        {
+            timed.run();
+            count++;
+            elapsed = nanoTime() - start;
+        }
+        while (elapsed < 20000000L);
+        return elapsed / count;
+    }
+
+    private static final java.lang.reflect.Method NANO_TIME = findNanoTime();
+
+    private static java.lang.reflect.Method findNanoTime()
+    {
+        try
+        {
+            return System.class.getMethod("nanoTime", new Class[0]);
+        }
+        catch (Exception e)
+        {
+            return null;
+        }
+    }
+
+    /**
+     * System.nanoTime() where the runtime has it, otherwise currentTimeMillis() scaled to
+     * nanoseconds: nanoTime() arrived with Java 5 and these tests are also compiled and run by
+     * the jdk1.4 build.
+     */
+    public static long nanoTime()
+    {
+        if (NANO_TIME != null)
+        {
+            try
+            {
+                return ((Long)NANO_TIME.invoke(null, new Object[0])).longValue();
+            }
+            catch (Exception e)
+            {
+                // fall through to the millisecond clock
+            }
+        }
+        return System.currentTimeMillis() * 1000000L;
+    }
+
+    /**
+     * The "stay linear" checks compare an input against one eight times its size rather than
+     * against a wall-clock bound, which a slow or loaded machine exceeds: linear work grows about
+     * eight times, the quadratic forms these tests guard against about sixty-four times.
+     */
+    public static void assertLinearGrowth(String what, long smallTime, long largeTime)
+    {
+        // no junit here: OSS-Fuzz compiles this class into its CMS fuzzer without junit on the classpath
+        if (largeTime >= 24 * smallTime)
+        {
+            throw new AssertionError(what + " time grew by " + (largeTime / Math.max(smallTime, 1L)) + "x for 8x the input ("
+                + smallTime / 1000000 + "ms, " + largeTime / 1000000 + "ms)");
+        }
+    }
 }
