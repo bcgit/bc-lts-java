@@ -166,6 +166,10 @@ Date: 2026, TBD.
   escaped an excluded name constraint for a host one label below its base, such as
   `bar.example.com`, which hostname checking would then accept. Such names are now excluded
   (bc-java c285ee5779).
+- The PKIX name constraint validator kept permitted iPAddress ranges in a set of byte arrays that
+  never collapsed equal ranges, so a chain of name-constrained CA certificates could multiply the
+  set until memory ran out. Equal ranges now collapse and the set is capped by
+  `org.bouncycastle.x509.max_name_constraint_ip_ranges` (default 4096) (bc-java 0325d8f29f).
 
 **Provider (prov).**
 
@@ -475,7 +479,8 @@ Date: 2026, TBD.
   `CertificateRequestMessage.getControlValue()`; `Argon2BytesGenerator.getBlockCount()` and a
   public `Argon2BytesGenerator.Block.clear()`; `ASN1Enumerated.isNegative()` and
   `longValueExact()`; and the properties `org.bouncycastle.lms.max_seed_length`,
-  `org.bouncycastle.ocsp.max_response_age` and `org.bouncycastle.tsp.allow_inconsistent_signing_time`.
+  `org.bouncycastle.ocsp.max_response_age`, `org.bouncycastle.tsp.allow_inconsistent_signing_time` and
+  `org.bouncycastle.x509.max_name_constraint_ip_ranges`.
 - The property `org.bouncycastle.dh.allow_short_private_value`, which lets DH and ElGamal key pair
   generation use a private value length below twice the security strength of p.
 - BCJSSE: the `BCSSLServerSocket` extension interface, implemented by the provider's server sockets,

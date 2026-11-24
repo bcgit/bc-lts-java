@@ -936,7 +936,7 @@ c1b6114bfcb4450513f6bf965fe7b82e757798d801b30085a8eaa385854ff643  core/src/main/
 e34ec800eb5646ec8282b0ba3f5a274e01658191e510a2087528767c3d28e2b3  core/src/main/java/org/bouncycastle/util/Bytes.java
 37b2b197611260a9def36aeb7a05358dbdab4987edff59726fbde8659e506620  core/src/main/java/org/bouncycastle/util/StreamParsingException.java
 0de0f34f0cd842e6f438e7972ee5e9a16fa727f46505f8872c9a8e5cf567b60d  core/src/main/java/org/bouncycastle/util/Arrays.java
-cbe67961c3d47c97361d33395aa5b7ba3ba030a14c057116b5ddd7a9dbe18e1f  core/src/main/java/org/bouncycastle/util/Properties.java
+3f4ed81f34bb1c64d9989c205988b1173f2093a628678a2ad438eb1e707635d6  core/src/main/java/org/bouncycastle/util/Properties.java
 fb81274afed0e24edc4ad0c15119888ef8c25fa4d8c82845fc92af8874eb7d0e  core/src/main/java/org/bouncycastle/util/Encodable.java
 1678286a097fa6d539ebf3b549a392ba3d118202c25daac0e06d3fee17091954  core/src/main/java/org/bouncycastle/util/Characters.java
 a7fd054e4c5effc706e39627a2a0439b82a95e3b70cbd0655e325cda4e453d1b  core/src/main/java/org/bouncycastle/util/Longs.java
@@ -1123,7 +1123,7 @@ bc5f42e965490748e8366eae1dff4522b94d24eb40b3a1ddb4d35ffcf40eb23c  core/src/main/
 7e3e5dc414c0211aac644b2bf6ef24fd9b7b74066b128dd5d8cf29b6aabc4265  core/src/main/java/org/bouncycastle/asn1/x509/Extension.java
 96db5b7572c1fa4c549e60f348298c4dfaa593fb4da0a0e6fc1bda021e182fa4  core/src/main/java/org/bouncycastle/asn1/x509/ExtendedKeyUsage.java
 2fee9e17a54d4ad78a89437222fa851134d3ebddd94a67f9f48b3c84b0a9aaf9  core/src/main/java/org/bouncycastle/asn1/x509/ExtensionsGenerator.java
-62dd1f8346e3850458752ee6358f5f2859f6cadf8583a4065590da61c27b8165  core/src/main/java/org/bouncycastle/asn1/x509/PKIXNameConstraintValidator.java
+22e4904b8fb3bf31e52bdf9b96b3a9102a242a4737f97a7a6f6a3d5f871746c6  core/src/main/java/org/bouncycastle/asn1/x509/PKIXNameConstraintValidator.java
 7298b0eb60d5b44a36335addcece129c086b00d40950bb7c3d74ca93b8783692  core/src/main/java/org/bouncycastle/asn1/x509/AttributeCertificateInfo.java
 c0511156605fb19f507895fcf001e5c833c2b0e5ab24ad91f8b4647c8ed02fd3  core/src/main/java/org/bouncycastle/asn1/x509/X509ObjectIdentifiers.java
 14affde05d1b7f2048a36f7395d8e3050590c8fe1800171ce479bc169e54a6e0  core/src/main/java/org/bouncycastle/asn1/x509/X509DefaultEntryConverter.java
