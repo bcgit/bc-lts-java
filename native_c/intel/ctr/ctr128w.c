@@ -351,6 +351,10 @@ aes_ctr128_wide(__m128i *d0, __m128i *d1, __m128i *d2, __m128i *d3, __m128i *d4,
 bool ctr_process_bytes(ctr_ctx *pCtr, unsigned char *src, size_t len, unsigned char *dest, size_t *written) {
     unsigned char *destStart = dest;
 
+    if (!ctr_can_process(pCtr, len)) {
+        return false;
+    }
+
 
 
     // Round out any buffered content.

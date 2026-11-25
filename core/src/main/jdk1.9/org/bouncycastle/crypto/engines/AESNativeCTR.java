@@ -174,13 +174,15 @@ public class AESNativeCTR
 
                 if (blockSize - iv.length > maxCounterSize)
                 {
-                    throw new IllegalArgumentException("CTR mode requires IV of at least: " + (blockSize - maxCounterSize) + " bytes.");
+                    throw new IllegalArgumentException("CTR/SIC mode requires IV of at least: " + (blockSize - maxCounterSize) + " bytes.");
                 }
 
                 //
                 // if null it's an IV changed only.
                 if (ivParam.getParameters() == null)
                 {
+                    checkIVNotTooLong(iv, blockSize);
+
                     if (referenceWrapper == null)
                     {
                         // there is no key to reuse, which the native init refuses, so the engine stays
@@ -214,6 +216,7 @@ public class AESNativeCTR
                     // a failed init leaves the engine uninitialised, never holding a context that has no
                     // key schedule in it.
                     referenceWrapper = null;
+                    checkIVNotTooLong(iv, blockSize);
                     CTRRefWrapper ref = new CTRRefWrapper(makeCTRInstance(), Arrays.clone(key));
                     init(ref.getReference(), ref.getKey(), iv);
                     referenceWrapper = ref;
@@ -224,12 +227,22 @@ public class AESNativeCTR
             }
             else
             {
-                throw new IllegalArgumentException("CTR mode requires ParametersWithIV");
+                throw new IllegalArgumentException("CTR/SIC mode requires ParametersWithIV");
             }
         }
         finally
         {
             Reference.reachabilityFence(this);
+        }
+    }
+
+    // the same rule and message as SICBlockCipher. It is checked where the native init checked the
+    // IV length, so a refused init leaves the engine in the same state as before.
+    private static void checkIVNotTooLong(byte[] iv, int blockSize)
+    {
+        if (blockSize < iv.length)
+        {
+            throw new IllegalArgumentException("CTR/SIC mode requires IV no greater than: " + blockSize + " bytes.");
         }
     }
 

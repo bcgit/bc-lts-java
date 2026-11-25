@@ -1614,4 +1614,214 @@ public class CTRJavaAgreementTest extends TestCase
         }
     }
 
+    /**
+     * A processBytes call that would go past the end of the counter space is refused before any
+     * output is written and before the position moves, in the java engine and in the native one.
+     * Before this rule a refused call left a variable amount of output behind: the two engines
+     * could differ for the same call.
+     */
+    @Test
+    public void testCallAcrossEndIsRefusedBeforeOutput() throws Exception
+    {
+        long seed = System.nanoTime();
+        java.util.Random rand = new java.util.Random(seed);
+        String ctx = "seed " + seed + ": ";
+
+        boolean haveNative = TestUtil.hasNativeService("AES/CTR");
+        if (!haveNative && !System.getProperty("test.bclts.ignore.native", "").contains("ctr"))
+        {
+            TestCase.fail("Skipping CTR testCallAcrossEndIsRefusedBeforeOutput: " + TestUtil.errorMsg());
+        }
+
+        for (int ivLen = 15; ivLen >= 9; ivLen--)
+        {
+            long maxBlock = 0;
+            for (int j = 0; j < 16 - ivLen; j++)
+            {
+                maxBlock <<= 8;
+                maxBlock |= 0xFF;
+            }
+            long end = (maxBlock + 1) * 16;
+
+            byte[] key = new byte[16 + 8 * rand.nextInt(3)];
+            byte[] iv = new byte[ivLen];
+            rand.nextBytes(key);
+            rand.nextBytes(iv);
+            CipherParameters params = new ParametersWithIV(new KeyParameter(key), iv);
+
+            // bytes left before the end: inside a block, on a block edge, and across each wide path
+            int[] lefts = new int[]{1, 15, 16, 17, 31, 32, 33, 40, 127, 128, 129, 255, 256, 257, 300, 1 + rand.nextInt(600)};
+
+            for (int li = 0; li != lefts.length; li++)
+            {
+                int left = lefts[li];
+                if (left > end)
+                {
+                    continue;
+                }
+
+                int[] overs = new int[]{1, 15, 16, 17, 64, 1 + rand.nextInt(400)};
+                for (int oi = 0; oi != overs.length; oi++)
+                {
+                    int len = left + overs[oi];
+                    String where = ctx + "ivLen " + ivLen + " left " + left + " len " + len + ": ";
+
+                    byte[] in = new byte[len];
+                    rand.nextBytes(in);
+
+                    byte[] javaLast = lastBytesAfterRefusal(where + "java ", new SICBlockCipher(new AESEngine()), params, end, left, in);
+
+                    if (haveNative)
+                    {
+                        byte[] nativeLast = lastBytesAfterRefusal(where + "native ", new AESNativeCTR(), params, end, left, in);
+
+                        TestCase.assertTrue(where + "last bytes agree", Arrays.areEqual(javaLast, nativeLast));
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Seek to left bytes before the end, ask for more than is left, and check the refusal changed
+     * nothing. Then take exactly what is left, which has to work, and return it.
+     */
+    private byte[] lastBytesAfterRefusal(String where, SkippingStreamCipher cipher, CipherParameters params, long end, int left, byte[] in)
+    {
+        cipher.init(true, params);
+        cipher.seekTo(end - left);
+
+        byte[] out = new byte[in.length];
+        java.util.Arrays.fill(out, (byte)0x55);
+
+        try
+        {
+            cipher.processBytes(in, 0, in.length, out, 0);
+            TestCase.fail(where + "call across the end was accepted");
+        }
+        catch (IllegalStateException e)
+        {
+            TestCase.assertEquals(where + "message", "Counter in CTR/SIC mode out of range.", e.getMessage());
+        }
+
+        for (int i = 0; i != out.length; i++)
+        {
+            TestCase.assertEquals(where + "output byte " + i + " was written", (byte)0x55, out[i]);
+        }
+        TestCase.assertEquals(where + "position moved", end - left, cipher.getPosition());
+
+        // one byte too many is refused as well, the exact amount is not
+        if (left + 1 < in.length)
+        {
+            try
+            {
+                cipher.processBytes(in, 0, left + 1, out, 0);
+                TestCase.fail(where + "one byte past the end was accepted");
+            }
+            catch (IllegalStateException e)
+            {
+                TestCase.assertEquals(where + "position moved", end - left, cipher.getPosition());
+            }
+        }
+
+        byte[] last = new byte[left];
+        TestCase.assertEquals(where + "exact length", left, cipher.processBytes(in, 0, left, last, 0));
+        TestCase.assertFalse(where + "last bytes are not the input", Arrays.areEqual(last, Arrays.copyOf(in, left)) && left > 4);
+
+        // nothing more is available now
+        try
+        {
+            cipher.processBytes(in, 0, 1, out, 0);
+            TestCase.fail(where + "a byte at the end was accepted");
+        }
+        catch (IllegalStateException e)
+        {
+            // expected
+        }
+
+        return last;
+    }
+
+    @Test
+    public void testIVLengthMessagesAgree() throws Exception
+    {
+        CipherParameters tooLong = new ParametersWithIV(new KeyParameter(new byte[16]), new byte[17]);
+        CipherParameters longest = new ParametersWithIV(new KeyParameter(new byte[16]), new byte[16]);
+        String expected = "CTR/SIC mode requires IV no greater than: 16 bytes.";
+        CipherParameters tooShort = new ParametersWithIV(new KeyParameter(new byte[16]), new byte[7]);
+        CipherParameters shortest = new ParametersWithIV(new KeyParameter(new byte[16]), new byte[8]);
+        String expectedShort = "CTR/SIC mode requires IV of at least: 8 bytes.";
+
+        SICBlockCipher java = new SICBlockCipher(new AESEngine());
+        try
+        {
+            java.init(true, tooLong);
+            TestCase.fail("java accepted a 17 byte IV");
+        }
+        catch (IllegalArgumentException e)
+        {
+            TestCase.assertEquals(expected, e.getMessage());
+        }
+        java.init(true, longest);
+        try
+        {
+            java.init(true, tooShort);
+            TestCase.fail("java accepted a 7 byte IV");
+        }
+        catch (IllegalArgumentException e)
+        {
+            TestCase.assertEquals(expectedShort, e.getMessage());
+        }
+        java.init(true, shortest);
+        try
+        {
+            java.init(true, new KeyParameter(new byte[16]));
+            TestCase.fail("java accepted parameters with no IV");
+        }
+        catch (IllegalArgumentException e)
+        {
+            TestCase.assertEquals("CTR/SIC mode requires ParametersWithIV", e.getMessage());
+        }
+
+        if (!TestUtil.hasNativeService("AES/CTR"))
+        {
+            if (!System.getProperty("test.bclts.ignore.native", "").contains("ctr"))
+            {
+                TestCase.fail("Skipping CTR testIVLengthMessagesAgree: " + TestUtil.errorMsg());
+            }
+            return;
+        }
+
+        AESNativeCTR ctr = new AESNativeCTR();
+        try
+        {
+            ctr.init(true, tooLong);
+            TestCase.fail("native accepted a 17 byte IV");
+        }
+        catch (IllegalArgumentException e)
+        {
+            TestCase.assertEquals(expected, e.getMessage());
+        }
+        ctr.init(true, longest);
+        try
+        {
+            ctr.init(true, tooShort);
+            TestCase.fail("native accepted a 7 byte IV");
+        }
+        catch (IllegalArgumentException e)
+        {
+            TestCase.assertEquals(expectedShort, e.getMessage());
+        }
+        ctr.init(true, shortest);
+        try
+        {
+            ctr.init(true, new KeyParameter(new byte[16]));
+            TestCase.fail("native accepted parameters with no IV");
+        }
+        catch (IllegalArgumentException e)
+        {
+            TestCase.assertEquals("CTR/SIC mode requires ParametersWithIV", e.getMessage());
+        }
+    }
+
 }

@@ -382,6 +382,10 @@ bool ctr_process_bytes(ctr_ctx *pCtr, unsigned char *src, size_t len, unsigned c
 
     unsigned char *destStart = dest;
 
+    if (!ctr_can_process(pCtr, len)) {
+        return false;
+    }
+
     // Round out any buffered content.
     while (pCtr->buf_pos > 0 && pCtr->buf_pos < CTR_BLOCK_SIZE && len > 0) {
 

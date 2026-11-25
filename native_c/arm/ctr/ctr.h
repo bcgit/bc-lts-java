@@ -59,6 +59,8 @@ bool ctr_step_over_lane_wrap(ctr_ctx *pCtr, unsigned char **src, unsigned char *
 
 bool ctr_check(ctr_ctx *ctr);
 
+bool ctr_can_process(const ctr_ctx *pCtr, size_t len);
+
 
 static const uint8x16_t zero = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 static const uint8x16_t one = {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}; // endian
