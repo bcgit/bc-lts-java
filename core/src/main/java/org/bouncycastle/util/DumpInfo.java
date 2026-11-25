@@ -19,6 +19,7 @@ public class DumpInfo
         //-DM System.out.println
         //-DM System.out.println
         //-DM System.out.println
+        //-DM System.out.println
         System.out.println(CryptoServicesRegistrar.getInfo());
 
         if (CryptoServicesRegistrar.isNativeEnabled())
@@ -35,8 +36,17 @@ public class DumpInfo
             // so printing it would suggest a hardware source that is not there.
             if (nativeServices.hasService(NativeServices.NRBG) || nativeServices.hasService(NativeServices.DRBG))
             {
-                System.out.println("Native Rand Source: " + nativeServices.getNativeRandSource());
-                System.out.println("Native Rand Max Retries: " + nativeServices.getMaxRNGRetries());
+                // a bad value of either native entropy property is reported here rather than
+                // stopping the dump: the getters throw it, as the native entropy source does.
+                try
+                {
+                    System.out.println("Native Rand Source: " + nativeServices.getNativeRandSource());
+                    System.out.println("Native Rand Max Retries: " + nativeServices.getMaxRNGRetries());
+                }
+                catch (IllegalArgumentException e)
+                {
+                    System.out.println("Native Rand Source: unavailable: " + e.getMessage());
+                }
             }
             System.out.println("");
 

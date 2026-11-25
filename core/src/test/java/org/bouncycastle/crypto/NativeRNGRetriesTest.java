@@ -22,7 +22,7 @@ public class NativeRNGRetriesTest
         extends TestCase
 {
     /**
-     * The shipped default is 1000, and a fresh JVM reports it.
+     * The shipped default is 1500, and a fresh JVM reports it.
      * <p>
      * The literal is the point: it fails if the default moves without the move being intended.
      * </p>
@@ -31,7 +31,7 @@ public class NativeRNGRetriesTest
     public void testDefaultMaxRNGRetries()
             throws Exception
     {
-        TestCase.assertEquals(1000, DefaultNativeServices.DEFAULT_MAX_RNG_RETRIES);
+        TestCase.assertEquals(1500, DefaultNativeServices.DEFAULT_MAX_RNG_RETRIES);
         TestCase.assertEquals(DefaultNativeServices.DEFAULT_MAX_RNG_RETRIES,
                 DefaultNativeServices.maxRNGRetries());
     }

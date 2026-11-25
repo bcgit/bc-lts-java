@@ -2,11 +2,16 @@ package org.bouncycastle.crypto;
 
 import java.util.Arrays;
 
-import org.bouncycastle.crypto.prng.EntropySource;
-
-
+/**
+ * The hardware entropy source, RDSEED or RDRAND.
+ * <p>
+ * It is an IncrementalEntropySource so that the hybrid entropy sources can gather a reseed from it
+ * in 64 bit reads with a pause before each one, which is how the entropy gatherer treats every
+ * other base source. The first seed of a hybrid source is taken in one read, with no pause.
+ * </p>
+ */
 class NativeEntropySource
-    implements EntropySource
+    implements IncrementalEntropySource
 {
     private final int size;
     private final int effectiveSize;
@@ -34,10 +39,20 @@ class NativeEntropySource
     /**
      * Return true where the native entropy source can serve the selected instruction on this
      * machine, reading the selection from the registrar and the features from NativeLoader.
+     * <p>
+     * This is where a bad setting fails. The two native entropy properties are checked once, when
+     * DefaultNativeServices is initialised, and a bad value recorded there is thrown from here on
+     * every call. The forced-instruction rule is applied on every call, from the cached CPU
+     * features, because the native layer can be turned off and on after it has loaded.
+     * </p>
+     *
+     * @throws IllegalArgumentException where either native entropy property holds a bad value.
+     * @throws IllegalStateException    where a forced instruction is absent with the native layer on.
      */
     static boolean isAvailable()
     {
         return isAvailable(DefaultNativeServices.nativeRandSource(),
+            NativeLoader.isNativeAvailable(),
             NativeLoader.hasNativeService(NativeServices.NRBG),
             NativeLoader.hasNativeService(NativeServices.DRBG));
     }
@@ -45,31 +60,33 @@ class NativeEntropySource
     /**
      * Return true where the native entropy source can serve source with the features given.
      * <p>
-     * Where both features are absent the native layer is off altogether, for example cpu_variant=java
-     * or an unsupported platform, and every selection returns false so that the caller can use the
-     * SecureRandom fallback. Where the native layer is on but the CPU lacks the forced instruction
-     * this throws rather than quietly using the other instruction.
+     * Where the native layer is off altogether, for example cpu_variant=java or an unsupported
+     * platform, every selection returns false so that the caller can use the SecureRandom fallback.
+     * Where the native layer is on but the CPU lacks the forced instruction this throws, whether or
+     * not the CPU has the other instruction, rather than quietly using the other instruction or the
+     * fallback.
      * </p>
      *
-     * @param source  the selected instruction.
-     * @param hasSeed true where the CPU has RDSEED.
-     * @param hasRand true where the CPU has RDRAND.
+     * @param source   the selected instruction.
+     * @param nativeOn true where the native layer is loaded and enabled.
+     * @param hasSeed  true where the CPU has RDSEED.
+     * @param hasRand  true where the CPU has RDRAND.
      * @return true where the native entropy source can be used.
      */
-    static boolean isAvailable(NativeServices.RandSource source, boolean hasSeed, boolean hasRand)
+    static boolean isAvailable(NativeServices.RandSource source, boolean nativeOn, boolean hasSeed, boolean hasRand)
     {
         switch (source)
         {
         case NONE:
             return false;
         case RDSEED:
-            if (!hasSeed && hasRand)
+            if (!hasSeed && (nativeOn || hasRand))
             {
                 throw new IllegalStateException("RDSEED selected but not supported by this CPU");
             }
             return hasSeed;
         case RDRAND:
-            if (!hasRand && hasSeed)
+            if (!hasRand && (nativeOn || hasSeed))
             {
                 throw new IllegalStateException("RDRAND selected but not supported by this CPU");
             }
@@ -145,14 +162,53 @@ class NativeEntropySource
         byte[] buf = new byte[effectiveSize];
         seedBuffer(buf, useSeedSource, DefaultNativeServices.maxRNGRetries());
 
-
-
         if (size != effectiveSize)
         {
             return Arrays.copyOfRange(buf, 0, size);
         }
 
         return buf;
+    }
+
+    /**
+     * Build the seed in 64 bit reads, with a pause before each one, so that a reseed gathered in
+     * the background does not draw on the hardware source in one burst. A pause of 0 is the one
+     * read of getEntropy().
+     *
+     * @param pause time in milliseconds to pause before each 64 bit read.
+     * @return the resulting seed.
+     */
+    public byte[] getEntropy(long pause)
+        throws InterruptedException
+    {
+        if (pause <= 0)
+        {
+            return getEntropy();
+        }
+
+        int maxRetries = DefaultNativeServices.maxRNGRetries();
+        int mod = modulus();
+        byte[] seed = new byte[size];
+        byte[] chunk = new byte[mod];
+
+        try
+        {
+            for (int off = 0; off < size; off += mod)
+            {
+                // we need to be mindful that we may not be the only thread/process looking for entropy
+                Thread.sleep(pause);
+
+                seedBuffer(chunk, useSeedSource, maxRetries);
+
+                System.arraycopy(chunk, 0, seed, off, Math.min(mod, size - off));
+            }
+        }
+        finally
+        {
+            Arrays.fill(chunk, (byte)0);
+        }
+
+        return seed;
     }
 
     /**

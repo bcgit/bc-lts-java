@@ -798,6 +798,18 @@ public final class CryptoServicesRegistrar
         }
     }
 
+    /**
+     * The size, in bits, of the seed a hybrid entropy source takes from its base source for 256
+     * bits of security, rounded up to a whole byte. By default .9 bits of entropy are assumed
+     * for each real bit, the same allowance the provider's DRBG makes.
+     */
+    static int get256BitsEffectiveEntropySize()
+    {
+        int effectiveBits = Properties.asInteger(Properties.DRBG_EFFECTIVE_256BITS_ENTROPY, 282);
+
+        return ((effectiveBits + 7) / 8) * 8;
+    }
+
     private static EntropyDaemon entropyDaemon = null;
     private static Thread entropyThread = null;
 
@@ -825,7 +837,8 @@ public final class CryptoServicesRegistrar
         {
             bytesRequired = (bitsRequired + 7) / 8;
             // remember for the seed generator we need the correct security strength for SHA-512
-            entropySource = new SignallingEntropySource(entropyDaemon, seedAvailable, entropyProvider, 256);
+            entropySource = new SignallingEntropySource(entropyDaemon, seedAvailable, entropyProvider,
+                get256BitsEffectiveEntropySize());
             drbg = new HMacSP800DRBG(new HMac(SHA512Digest.newInstance()), 256, entropySource, Strings.toByteArray("Bouncy Castle Hybrid Entropy Source"), entropySource.getEntropy());
         }
 
@@ -1061,7 +1074,8 @@ public final class CryptoServicesRegistrar
         {
             bytesRequired = (bitsRequired + 7) / 8;
             // remember for the seed generator we need the correct security strength for SHA-512
-            entropySource = new SignallingEntropySource(seedAvailable, entropyProvider, 256);
+            entropySource = new SignallingEntropySource(seedAvailable, entropyProvider,
+                get256BitsEffectiveEntropySize());
             drbg = new HMacSP800DRBG(new HMac(SHA512Digest.newInstance()), 256, entropySource, Strings.toByteArray("Bouncy Castle One Shot Entropy Source"), entropySource.getEntropy());
         }
 

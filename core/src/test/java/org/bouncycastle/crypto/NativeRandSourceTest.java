@@ -16,12 +16,9 @@ import org.junit.Test;
  * java control slot included.
  * </p>
  * <p>
- * UNTESTED here, deliberately: a value of org.bouncycastle.native.rand that is not one of
- * RDRAND, RDSEED, AUTO or NONE makes class initialisation of CryptoServicesRegistrar fail. The
- * class is initialised once per JVM and is already initialised by the time a test runs, so the
- * case needs a fresh class loader to reach - the same argument as the retry property, see
- * CryptoServicesRegistrarRNGRetriesTest. The intent is recorded in the javadoc of
- * getNativeRandSource() instead.
+ * Not tested here: a value of org.bouncycastle.native.rand that is not one of RDRAND, RDSEED,
+ * AUTO or NONE. The property is read once per JVM, so the case needs a fresh JVM, and it is in
+ * NativeLoaderFailureTest, with the retry property.
  * </p>
  */
 public class NativeRandSourceTest
@@ -131,6 +128,7 @@ public class NativeRandSourceTest
         NativeLoader.loadDriver();
 
         NativeServices.RandSource source = DefaultNativeServices.nativeRandSource();
+        boolean nativeOn = NativeLoader.isNativeAvailable();
         boolean hasSeed = NativeLoader.hasNativeService(NativeServices.NRBG);
         boolean hasRand = NativeLoader.hasNativeService(NativeServices.DRBG);
 
@@ -138,7 +136,7 @@ public class NativeRandSourceTest
         // outcome rather than the return value - otherwise the comparison itself would fail
         // on the throwing rows.
         TestCase.assertEquals(describe("isAvailable", source, hasSeed, hasRand),
-                outcome(available(source, hasSeed, hasRand)), outcome(available()));
+                outcome(available(source, nativeOn, hasSeed, hasRand)), outcome(available()));
 
         TestCase.assertEquals(describe("resolveUseSeedSource", source, hasSeed, hasRand),
                 outcome(useSeedSource(source, hasSeed, hasRand)), outcome(useSeedSource()));
@@ -149,13 +147,14 @@ public class NativeRandSourceTest
         boolean run();
     }
 
-    private Call available(final NativeServices.RandSource source, final boolean hasSeed, final boolean hasRand)
+    private Call available(final NativeServices.RandSource source, final boolean nativeOn, final boolean hasSeed,
+        final boolean hasRand)
     {
         return new Call()
         {
             public boolean run()
             {
-                return NativeEntropySource.isAvailable(source, hasSeed, hasRand);
+                return NativeEntropySource.isAvailable(source, nativeOn, hasSeed, hasRand);
             }
         };
     }
@@ -256,6 +255,49 @@ public class NativeRandSourceTest
     }
 
     /**
+     * The hybrid sources ask their base source for the effective entropy size, not for a bare
+     * 256 bits: 282 bits by default, rounded up to a whole byte, and never rounded down.
+     */
+    @Test
+    public void testEffectiveEntropySize()
+            throws Exception
+    {
+        final String name = Properties.DRBG_EFFECTIVE_256BITS_ENTROPY;
+        String original = System.getProperty(name);
+
+        try
+        {
+            System.clearProperty(name);
+            TestCase.assertEquals(288, CryptoServicesRegistrar.get256BitsEffectiveEntropySize());
+
+            int[][] cases = new int[][]{{255, 256}, {256, 256}, {257, 264}, {282, 288}, {288, 288}, {289, 296}, {512, 512}};
+            for (int i = 0; i != cases.length; i++)
+            {
+                System.setProperty(name, Integer.toString(cases[i][0]));
+                TestCase.assertEquals("for " + cases[i][0], cases[i][1],
+                        CryptoServicesRegistrar.get256BitsEffectiveEntropySize());
+            }
+
+            // the hybrid source hands back what was asked for, whatever its own seed size is
+            System.setProperty(name, "512");
+            EntropySource es = CryptoServicesRegistrar.getDefaultEntropySourceProvider().get(128);
+            TestCase.assertEquals(128, es.entropySize());
+            TestCase.assertEquals(16, es.getEntropy().length);
+        }
+        finally
+        {
+            if (original == null)
+            {
+                System.clearProperty(name);
+            }
+            else
+            {
+                System.setProperty(name, original);
+            }
+        }
+    }
+
+    /**
      * Walks every row of the selection table without touching the hardware. The pure helpers take
      * the selection and the two CPU features as parameters, so all sixteen combinations can be
      * driven on any machine.
@@ -271,6 +313,8 @@ public class NativeRandSourceTest
         assertAvailable(NativeServices.RandSource.AUTO, true, false, true);
         assertAvailable(NativeServices.RandSource.AUTO, false, true, true);
         assertAvailable(NativeServices.RandSource.AUTO, false, false, false);
+        // native layer on with neither instruction: AUTO forces nothing, so the fallback is used
+        assertAvailable(NativeServices.RandSource.AUTO, true, false, false, false);
 
         assertUseSeedSource(NativeServices.RandSource.AUTO, true, true, true);
         assertUseSeedSource(NativeServices.RandSource.AUTO, true, false, true);
@@ -287,6 +331,10 @@ public class NativeRandSourceTest
                 "RDSEED selected but not supported by this CPU");
         // native layer off altogether, the fallback is used
         assertAvailable(NativeServices.RandSource.RDSEED, false, false, false);
+        // native layer on, but the CPU has neither instruction (as with both CPUID bits masked,
+        // and as on every ARM host, where the native layer has no entropy instruction)
+        assertAvailableRejected(NativeServices.RandSource.RDSEED, true, false, false,
+                "RDSEED selected but not supported by this CPU");
 
         assertUseSeedSource(NativeServices.RandSource.RDSEED, true, true, true);
         assertUseSeedSource(NativeServices.RandSource.RDSEED, true, false, true);
@@ -304,6 +352,9 @@ public class NativeRandSourceTest
                 "RDRAND selected but not supported by this CPU");
         // native layer off altogether, the fallback is used
         assertAvailable(NativeServices.RandSource.RDRAND, false, false, false);
+        // native layer on, but the CPU has neither instruction
+        assertAvailableRejected(NativeServices.RandSource.RDRAND, true, false, false,
+                "RDRAND selected but not supported by this CPU");
 
         assertUseSeedSource(NativeServices.RandSource.RDRAND, true, true, false);
         assertUseSeedSource(NativeServices.RandSource.RDRAND, false, true, false);
@@ -319,6 +370,7 @@ public class NativeRandSourceTest
         assertAvailable(NativeServices.RandSource.NONE, true, false, false);
         assertAvailable(NativeServices.RandSource.NONE, false, true, false);
         assertAvailable(NativeServices.RandSource.NONE, false, false, false);
+        assertAvailable(NativeServices.RandSource.NONE, true, false, false, false);
 
         assertUseSeedSourceRejected(NativeServices.RandSource.NONE, true, true,
                 "org.bouncycastle.native.rand=NONE");
@@ -366,17 +418,30 @@ public class NativeRandSourceTest
         }
     }
 
+    // with either feature present the native layer is necessarily on
     private void assertAvailable(NativeServices.RandSource source, boolean hasSeed, boolean hasRand, boolean expected)
     {
-        TestCase.assertEquals(describe("isAvailable", source, hasSeed, hasRand),
-                expected, NativeEntropySource.isAvailable(source, hasSeed, hasRand));
+        assertAvailable(source, hasSeed || hasRand, hasSeed, hasRand, expected);
+    }
+
+    private void assertAvailable(NativeServices.RandSource source, boolean nativeOn, boolean hasSeed, boolean hasRand,
+        boolean expected)
+    {
+        TestCase.assertEquals(describe("isAvailable", source, hasSeed, hasRand) + " nativeOn=" + nativeOn,
+                expected, NativeEntropySource.isAvailable(source, nativeOn, hasSeed, hasRand));
     }
 
     private void assertAvailableRejected(NativeServices.RandSource source, boolean hasSeed, boolean hasRand, String message)
     {
+        assertAvailableRejected(source, hasSeed || hasRand, hasSeed, hasRand, message);
+    }
+
+    private void assertAvailableRejected(NativeServices.RandSource source, boolean nativeOn, boolean hasSeed,
+        boolean hasRand, String message)
+    {
         try
         {
-            NativeEntropySource.isAvailable(source, hasSeed, hasRand);
+            NativeEntropySource.isAvailable(source, nativeOn, hasSeed, hasRand);
             fail(describe("isAvailable", source, hasSeed, hasRand) + " should have been rejected");
         }
         catch (IllegalStateException ex)

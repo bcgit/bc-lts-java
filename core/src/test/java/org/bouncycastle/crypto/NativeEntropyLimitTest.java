@@ -15,7 +15,7 @@ import org.junit.Test;
  * <ol>
  * <li>buf == null -&gt; NullPointerException("array cannot be null")</li>
  * <li>buf.length % 8 != 0 -&gt; IllegalArgumentException("array must be multiple of modulus")</li>
- * <li>maxRetries &lt; 0 -&gt; IllegalArgumentException("maxRetries cannot be negative")</li>
+ * <li>maxRetries &lt; 0 -&gt; IllegalArgumentException("maxRetries must be &gt;= 0")</li>
  * <li>the CPU lacks RDSEED / RDRAND -&gt; IllegalStateException("... is not supported by this CPU")</li>
  * </ol>
  * <p>
@@ -234,7 +234,7 @@ public class NativeEntropyLimitTest
                 catch (IllegalArgumentException ex)
                 {
                     TestCase.assertTrue("unexpected message: " + ex.getMessage(),
-                            ex.getMessage().contains("maxRetries cannot be negative"));
+                            ex.getMessage().contains("maxRetries must be >= 0"));
                 }
             }
         }
@@ -269,7 +269,7 @@ public class NativeEntropyLimitTest
         }
         catch (IllegalArgumentException ex)
         {
-            TestCase.assertTrue(ex.getMessage().contains("maxRetries cannot be negative"));
+            TestCase.assertTrue(ex.getMessage().contains("maxRetries must be >= 0"));
         }
 
         for (int i = 0; i != buf.length; i++)
@@ -315,7 +315,7 @@ public class NativeEntropyLimitTest
      * It must not be asserted to SUCCEED. One retry over a 64-byte buffer is 8 words at two
      * attempts each, and RDSEED declines far more often than that: Intel's DRNG guide recommends
      * a baseline of 100 retries for RDSEED against 10 for RDRAND, which is why the shipped
-     * default is 1000. A run that exhausts the budget is the source behaving as specified, so
+     * default is 1500. A run that exhausts the budget is the source behaving as specified, so
      * both outcomes are correct here and only a third one - a rejection, or any other exception -
      * is a defect. The success path of the fill loop is covered by the two in-range budgets above
      * and by testZeroMaxRetriesSpinsUntilSuccess.
@@ -372,6 +372,197 @@ public class NativeEntropyLimitTest
         es.seedBuffer(buf, useSeedSource(), 0);
 
         TestCase.assertFalse("buffer must not be all zeroes", allZero(buf));
+    }
+
+    /**
+     * The RDRAND loop in the native code is not otherwise exercised on a CPU that has RDSEED,
+     * because AUTO prefers RDSEED there.
+     */
+    @Test
+    public void testRdrandPathFillsBuffer()
+            throws Exception
+    {
+        NativeLoader.loadDriver();
+
+        if (!CryptoServicesRegistrar.hasEnabledService(NativeServices.DRBG))
+        {
+            System.out.println("Skipping testRdrandPathFillsBuffer, no native RDRAND: "
+                + NativeLoader.getNativeStatusMessage());
+            return;
+        }
+
+        NativeEntropySource es = new NativeEntropySource(512);
+
+        byte[] buf = new byte[64];
+        es.seedBuffer(buf, false, DefaultNativeServices.DEFAULT_MAX_RNG_RETRIES);
+
+        TestCase.assertFalse("RDRAND buffer must not be all zeroes", allZero(buf));
+    }
+
+    @Test
+    public void testRdseedPathFillsBuffer()
+            throws Exception
+    {
+        NativeLoader.loadDriver();
+
+        if (!CryptoServicesRegistrar.hasEnabledService(NativeServices.NRBG))
+        {
+            System.out.println("Skipping testRdseedPathFillsBuffer, no native RDSEED: "
+                + NativeLoader.getNativeStatusMessage());
+            return;
+        }
+
+        NativeEntropySource es = new NativeEntropySource(512);
+
+        byte[] buf = new byte[64];
+        es.seedBuffer(buf, true, DefaultNativeServices.DEFAULT_MAX_RNG_RETRIES);
+
+        TestCase.assertFalse("RDSEED buffer must not be all zeroes", allZero(buf));
+    }
+
+    /**
+     * With no selection property set the services report AUTO, and a source built on this
+     * machine follows the CPU: RDSEED where NRBG is present, RDRAND otherwise.
+     */
+    @Test
+    public void testConstructorHonoursAuto()
+            throws Exception
+    {
+        NativeLoader.loadDriver();
+
+        if (skipGuard("testConstructorHonoursAuto"))
+        {
+            return;
+        }
+
+        if (DefaultNativeServices.nativeRandSource() != NativeServices.RandSource.AUTO)
+        {
+            System.out.println("Skipping testConstructorHonoursAuto, org.bouncycastle.native.rand is set");
+            return;
+        }
+
+        NativeEntropySource es = new NativeEntropySource(256);
+
+        TestCase.assertEquals(CryptoServicesRegistrar.hasEnabledService(NativeServices.NRBG), es.isUseSeedSource());
+    }
+
+    /**
+     * The paused gather used for a background reseed: 64 bit reads with a pause before each one.
+     * The sizes cover a single read, whole reads, the 288 bit hybrid seed, and sizes that end
+     * part way through a read, where only the bytes asked for may come back.
+     */
+    @Test
+    public void testPausedGatherFillsSeed()
+            throws Exception
+    {
+        NativeLoader.loadDriver();
+
+        if (skipGuard("testPausedGatherFillsSeed"))
+        {
+            return;
+        }
+
+        int[] bits = new int[]{1, 63, 64, 65, 256, 282, 288, 520};
+
+        for (int i = 0; i != bits.length; i++)
+        {
+            NativeEntropySource es = new NativeEntropySource(bits[i]);
+            int bytes = (bits[i] + 7) / 8;
+
+            byte[] first = es.getEntropy(1);
+            byte[] second = es.getEntropy(1);
+
+            TestCase.assertEquals("length for " + bits[i] + " bits", bytes, first.length);
+            TestCase.assertEquals("length for " + bits[i] + " bits", bytes, second.length);
+
+            if (bytes >= 8)
+            {
+                TestCase.assertFalse("seed all zero for " + bits[i] + " bits", allZero(first));
+                TestCase.assertFalse("seed repeated for " + bits[i] + " bits", Arrays.areEqual(first, second));
+
+                // every 64 bit read must land: a loop that stopped early, or wrote each read to
+                // the same offset, leaves a run of zeroes at the end.
+                for (int off = 0; off + 8 <= bytes; off += 8)
+                {
+                    TestCase.assertFalse("read at " + off + " missing for " + bits[i] + " bits",
+                        allZero(Arrays.copyOfRange(first, off, off + 8)));
+                }
+            }
+
+            // a pause of 0, or less, is the single read
+            TestCase.assertEquals(bytes, es.getEntropy(0).length);
+            TestCase.assertEquals(bytes, es.getEntropy(-1).length);
+            TestCase.assertEquals(bytes, es.getEntropy(Long.MIN_VALUE).length);
+        }
+    }
+
+    /**
+     * The pause is real: a 256 bit seed is four reads, so it cannot come back in less than four
+     * pauses. A gather that skipped the pause would return at once.
+     */
+    @Test
+    public void testPausedGatherPauses()
+            throws Exception
+    {
+        NativeLoader.loadDriver();
+
+        if (skipGuard("testPausedGatherPauses"))
+        {
+            return;
+        }
+
+        NativeEntropySource es = new NativeEntropySource(256);
+
+        long start = System.nanoTime();
+        es.getEntropy(50);
+        long ms = (System.nanoTime() - start) / 1000000L;
+
+        TestCase.assertTrue("four pauses of 50ms took " + ms + "ms", ms >= 200);
+
+        start = System.nanoTime();
+        es.getEntropy(0);
+        ms = (System.nanoTime() - start) / 1000000L;
+
+        TestCase.assertTrue("the single read took " + ms + "ms", ms < 200);
+    }
+
+    /**
+     * An interrupt stops the paused gather with InterruptedException, which is what lets the
+     * entropy gatherer leave. The single read does not pause, so it is not interrupted.
+     */
+    @Test
+    public void testPausedGatherIsInterruptible()
+            throws Exception
+    {
+        NativeLoader.loadDriver();
+
+        if (skipGuard("testPausedGatherIsInterruptible"))
+        {
+            return;
+        }
+
+        NativeEntropySource es = new NativeEntropySource(256);
+
+        Thread.currentThread().interrupt();
+        try
+        {
+            TestCase.assertEquals(32, es.getEntropy(0).length);
+
+            try
+            {
+                es.getEntropy(1000);
+                fail("paused gather ignored the interrupt");
+            }
+            catch (InterruptedException ex)
+            {
+                // expected
+            }
+        }
+        finally
+        {
+            // clear the flag whichever way the test went
+            Thread.interrupted();
+        }
     }
 
     /**
