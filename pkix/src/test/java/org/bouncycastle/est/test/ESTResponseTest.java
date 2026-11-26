@@ -112,28 +112,62 @@ public class ESTResponseTest
      * Every header line was added to the header table by copying that header's value array, so a
      * response repeating one header many times was quadratic to parse: about 7 seconds per
      * megabyte of header lines, before any read limit applied. The values are collected once now.
+     * <p>
+     * The check is on how the time grows, not on the time: eight times the lines take about
+     * eight times as long where the parser is linear, and about sixty four times where it is
+     * quadratic. A limit in milliseconds failed on a loaded build host, where the linear parser
+     * took 2.5 seconds for a response it reads in 50 milliseconds on an idle one.
      */
     public void testManyHeaderLinesStayLinear()
         throws IOException
     {
-        int lines = 200000;
+        int small = 25000;
+        int large = small * 8;
+
+        // run both sizes once first, so neither is the one that pays for class loading and the JIT
+        timeToParse(small, 1, Long.MAX_VALUE);
+        timeToParse(large, 1, Long.MAX_VALUE);
+
+        long smallTime = timeToParse(small, 5, 0L);
+        // linear is 8 times the small one and quadratic 64: the limit is well away from both
+        long limit = smallTime * 24;
+        long largeTime = timeToParse(large, 3, limit);
+
+        assertTrue("parsing " + large + " lines took " + (largeTime / 1000) + "us, "
+            + small + " lines took " + (smallTime / 1000) + "us: more than 24 times as long",
+            largeTime < limit);
+    }
+
+    /**
+     * Parse a response with the given number of lines of one header, and return the shortest time
+     * of the attempts in nanoseconds. The shortest is the one least disturbed by the host. No
+     * more attempts are made once one is under goodEnough.
+     */
+    private long timeToParse(int lines, int attempts, long goodEnough)
+        throws IOException
+    {
         StringBuilder sb = new StringBuilder("HTTP/1.1 200 OK\r\n");
         for (int i = 0; i < lines; i++)
         {
             sb.append("x: a\r\n");
         }
         sb.append("Content-Length: 0\r\n\r\n");
+        byte[] data = Strings.toByteArray(sb.toString());
 
-        long start = System.currentTimeMillis();
+        long best = Long.MAX_VALUE;
+        for (int attempt = 0; attempt < attempts && best >= goodEnough; attempt++)
+        {
+            long start = System.nanoTime();
 
-        ESTResponse response = new ESTResponse(null,
-            getMockSource(new ByteArrayInputStream(Strings.toByteArray(sb.toString()))));
+            ESTResponse response = new ESTResponse(null, getMockSource(new ByteArrayInputStream(data)));
 
-        long elapsed = System.currentTimeMillis() - start;
+            best = Math.min(best, Math.max(1L, System.nanoTime() - start));
 
-        assertTrue("parsing took " + elapsed + "ms", elapsed < 2000L);
-        assertEquals(lines, ((String[])((Map)response.getHeaders()).get("x")).length);
-        assertEquals("0", response.getHeader("Content-Length"));
+            assertEquals(lines, ((String[])((Map)response.getHeaders()).get("x")).length);
+            assertEquals("0", response.getHeader("Content-Length"));
+        }
+
+        return best;
     }
 
     /** The absolute read limit of a LimitedSource covers the header block, not only the body. */
