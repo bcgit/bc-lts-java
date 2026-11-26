@@ -36,11 +36,11 @@ class SHA512NativeDigest
     SHA512NativeDigest(SHA512NativeDigest src)
     {
 
-        this(CryptoServicePurpose.ANY);
+        this(src.purpose);
 
         byte[] state = src.getEncodedState();
 
-        restoreFullState(nativeRef.getReference(), state, 0);
+        loadState(state, 0);
     }
 
     //
@@ -51,7 +51,7 @@ class SHA512NativeDigest
     {
         try
         {
-            restoreFullState(nativeRef.getReference(), state, offset);
+            loadState(state, offset);
             return this;
         }
         finally
@@ -63,6 +63,36 @@ class SHA512NativeDigest
     //
     // ----------------------- End Testing only methods.
     //
+
+    /**
+     * Create a digest from an encoded state, with the purpose the state was saved with, as the
+     * java digest's state constructor does.
+     */
+    SHA512NativeDigest(byte[] encoded, int offset)
+    {
+        this(NativeDigestStates.sha2Purpose(encoded, offset));
+        loadState(encoded, offset);
+    }
+
+    /**
+     * Load an encoded state. The purpose code is checked here, as the native code does not look at
+     * it, and everything else is checked by the native decoder, which leaves the digest as it was
+     * if it refuses the state.
+     *
+     * @throws IllegalArgumentException where the state is not a valid one for this digest.
+     */
+    private void loadState(byte[] encoded, int offset)
+    {
+        try
+        {
+            NativeDigestStates.sha2Purpose(encoded, offset);
+            restoreFullState(nativeRef.getReference(), encoded, offset);
+        }
+        finally
+        {
+            Reference.reachabilityFence(this);
+        }
+    }
 
     @Override
     public String getAlgorithmName()
@@ -181,7 +211,7 @@ class SHA512NativeDigest
         try
         {
             SHA512NativeDigest dig = (SHA512NativeDigest) other;
-            restoreFullState(nativeRef.getReference(), dig.getEncodedState(), 0);
+            loadState(dig.getEncodedState(), 0);
         }
         finally
         {
@@ -197,7 +227,7 @@ class SHA512NativeDigest
             int l = encodeFullState(nativeRef.getReference(), null, 0);
             byte[] state = new byte[l];
             encodeFullState(nativeRef.getReference(), state, 0);
-            return state;
+            return NativeDigestStates.withSha2Purpose(state, purpose);
         }
         finally
         {
@@ -210,7 +240,7 @@ class SHA512NativeDigest
     {
         try
         {
-            restoreFullState(nativeRef.getReference(), encoded, offset);
+            loadState(encoded, offset);
         }
         finally
         {

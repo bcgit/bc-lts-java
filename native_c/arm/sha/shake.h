@@ -45,8 +45,25 @@ uint32_t shake_getSize(shake_ctx *ctx);
 
 uint32_t shake_getByteLen(shake_ctx *ctx);
 
-bool shake_restoreFullState(shake_ctx *ctx, const uint8_t *oldState);
+/**
+ * Load a state written by shake_encodeFullState, or by the java digest. The state is
+ * checked in full first, and the context is left as it was if it is refused.
+ *
+ * @param len the length of the encoding, which must be exact.
+ * @return true if the state was accepted.
+ */
+bool shake_restoreFullState(shake_ctx *ctx, const uint8_t *encoded, size_t len);
 
+/**
+ * The number of bytes shake_encodeFullState will write.
+ */
+size_t shake_encodedStateSize(const shake_ctx *ctx);
+
+/**
+ * Write the state, in the encoding of the java digest. See encoding/digest_state.h.
+ *
+ * @return the number of bytes written, shake_encodedStateSize(ctx).
+ */
 size_t shake_encodeFullState(const shake_ctx *ctx, uint8_t *output);
 
 //static const int8_t __attribute__ ((aligned(16))) _endian_swap_sha224[16] = {

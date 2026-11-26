@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <memory.h>
 #include "sha512.h"
+#include "../../encoding/digest_state.h"
 
 void hashBlock512(sha512_ctx *ctx, uint8_t *block);
 
@@ -216,27 +217,51 @@ uint32_t sha512_getByteLen(sha512_ctx *ctx) {
     return BUF_SIZE_SHA512;
 }
 
-bool sha512_restoreFullState(sha512_ctx *ctx, const uint8_t *oldState) {
+bool sha512_restoreFullState(sha512_ctx *ctx, const uint8_t *encoded, size_t len) {
 
-    sha512_ctx newState;
-    memcpy(&newState, oldState, sizeof(sha512_ctx));
+    uint8_t buf[DS_SHA2_64_BLOCK];
+    size_t buf_index;
+    uint64_t count_lo;
+    uint64_t count_hi;
+    uint64_t h[8];
 
-    if (newState.ident != SHA512_MAGIC) {
+    // Everything is checked before the context is touched.
+    if (!ds_sha2_64_decode(encoded, len, buf, &buf_index, &count_lo, &count_hi, h)) {
         return false;
     }
 
-    if (newState.buf_index >= BUF_SIZE_SHA512) {
-        return false;
-    }
+    memcpy(ctx->buf, buf, BUF_SIZE_SHA512);
+    ctx->buf_index = buf_index;
+    ctx->byteCount1 = count_lo;
+    ctx->byteCount2 = count_hi;
+    memcpy(ctx->state, h, sizeof(h));
+    ctx->s0 = vld1q_u64(&ctx->state[0]);
+    ctx->s1 = vld1q_u64(&ctx->state[2]);
+    ctx->s2 = vld1q_u64(&ctx->state[4]);
+    ctx->s3 = vld1q_u64(&ctx->state[6]);
 
-    *ctx = newState;
+    memzero(buf, sizeof(buf));
+    memzero(h, sizeof(h));
 
     return true;
 }
 
+size_t sha512_encodedStateSize(const sha512_ctx *ctx) {
+    return ds_sha2_64_len(ctx->buf_index);
+}
+
 size_t sha512_encodeFullState(const sha512_ctx *ctx, uint8_t *output) {
-    memcpy(output, ctx, sizeof(sha512_ctx));
-    return sizeof(sha512_ctx);
+    uint64_t h[8];
+    vst1q_u64(&h[0], ctx->s0);
+    vst1q_u64(&h[2], ctx->s1);
+    vst1q_u64(&h[4], ctx->s2);
+    vst1q_u64(&h[6], ctx->s3);
+
+    const size_t len = ds_sha2_64_encode(output, ctx->buf, ctx->buf_index, ctx->byteCount1, ctx->byteCount2, h);
+
+    memzero(h, sizeof(h));
+
+    return len;
 }
 
 void hashBlock512(sha512_ctx *ctx, uint8_t *block) {

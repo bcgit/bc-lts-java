@@ -8,6 +8,7 @@
 #include "../../jniutil/bytearraycritical.h"
 #include "../../jniutil/jni_asserts.h"
 #include "../util/util.h"
+#include "../../encoding/digest_state.h"
 
 
 /*
@@ -277,13 +278,16 @@ JNIEXPORT jint JNICALL Java_org_bouncycastle_crypto_digests_SHAKENativeDigest_en
 
 
     if (array == NULL) {
-        return sizeof(shake_ctx);
+        // the length asked for ahead of the call that takes the state
+        shake_ctx *ctx = (shake_ctx *) ((void *) ref);
+        bc_assert(ctx != NULL);
+        return (jint) shake_encodedStateSize(ctx);
     }
 
     shake_ctx *sha = (shake_ctx *) ((void *) ref);
     bc_assert(sha != NULL);
 
-    size_t size = sizeof(shake_ctx);
+    const size_t size = shake_encodedStateSize(sha);
 
     java_bytearray_ctx out;
     init_bytearray_ctx(&out);
@@ -315,7 +319,7 @@ JNIEXPORT jint JNICALL Java_org_bouncycastle_crypto_digests_SHAKENativeDigest_en
     exit:
     release_bytearray_ctx(&out);
 
-    return sizeof(shake_ctx);
+    return (jint) size;
 }
 
 /*
@@ -339,8 +343,8 @@ JNIEXPORT void JNICALL Java_org_bouncycastle_crypto_digests_SHAKENativeDigest_re
 
     size_t remaining;
 
-    // size of struct
-    size_t size = sizeof(shake_ctx);
+    // the shortest encoding there is, the decoder checks the exact length
+    size_t size = DS_KECCAK_LEN;
 
 
     if (!bytearray_not_null(&input, "input was null", env)) {
@@ -360,7 +364,7 @@ JNIEXPORT void JNICALL Java_org_bouncycastle_crypto_digests_SHAKENativeDigest_re
     }
 
 
-    if (!shake_restoreFullState(sha, input.bytearray + offset)) {
+    if (!shake_restoreFullState(sha, input.bytearray + offset, remaining)) {
         throw_java_illegal_argument(env, "invalid shake encoded state");
     }
 

@@ -79,11 +79,7 @@ public class SHA256Digest
     {
         if (CryptoServicesRegistrar.hasEnabledService(NativeServices.SHA2))
         {
-            SHA256NativeDigest sha256 = new SHA256NativeDigest();
-
-            sha256.restoreFullState(encoded, offset);
-
-            return sha256;
+            return new SHA256NativeDigest(encoded, offset);
         }
 
         return new SHA256Digest(encoded);

@@ -8,6 +8,7 @@
 #include "../../jniutil/bytearraycritical.h"
 #include "../../jniutil/jni_asserts.h"
 #include "../util/util.h"
+#include "../../encoding/digest_state.h"
 
 
 /*
@@ -206,13 +207,16 @@ JNIEXPORT jint JNICALL Java_org_bouncycastle_crypto_digests_SHA3NativeDigest_enc
 
 
     if (array == NULL) {
-        return sizeof(sha3_ctx);
+        // the length asked for ahead of the call that takes the state
+        sha3_ctx *ctx = (sha3_ctx *) ((void *) ref);
+        bc_assert(ctx != NULL);
+        return (jint) sha3_encodedStateSize(ctx);
     }
 
     sha3_ctx *sha = (sha3_ctx *) ((void *) ref);
     bc_assert(sha != NULL);
 
-    size_t size = sizeof(sha3_ctx);
+    const size_t size = sha3_encodedStateSize(sha);
 
     java_bytearray_ctx out;
     init_bytearray_ctx(&out);
@@ -244,7 +248,7 @@ JNIEXPORT jint JNICALL Java_org_bouncycastle_crypto_digests_SHA3NativeDigest_enc
     exit:
     release_bytearray_ctx(&out);
 
-    return sizeof(sha3_ctx);
+    return (jint) size;
 }
 
 /*
@@ -268,8 +272,8 @@ JNIEXPORT void JNICALL Java_org_bouncycastle_crypto_digests_SHA3NativeDigest_res
 
     size_t remaining;
 
-    // size of struct
-    size_t size = sizeof(sha3_ctx);
+    // the shortest encoding there is, the decoder checks the exact length
+    size_t size = DS_KECCAK_LEN;
 
 
     if (!bytearray_not_null(&input, "input was null", env)) {
@@ -289,7 +293,7 @@ JNIEXPORT void JNICALL Java_org_bouncycastle_crypto_digests_SHA3NativeDigest_res
     }
 
 
-    if (!sha3_restoreFullState(sha, input.bytearray + offset)) {
+    if (!sha3_restoreFullState(sha, input.bytearray + offset, remaining)) {
         throw_java_illegal_argument(env, "invalid sha3 encoded state");
     }
 

@@ -42,8 +42,25 @@ uint32_t sha3_getSize(sha3_ctx *ctx);
 
 uint32_t sha3_getByteLen(sha3_ctx *ctx);
 
-bool sha3_restoreFullState(sha3_ctx *ctx, const uint8_t *oldState);
+/**
+ * Load a state written by sha3_encodeFullState, or by the java digest. The state is
+ * checked in full first, and the context is left as it was if it is refused.
+ *
+ * @param len the length of the encoding, which must be exact.
+ * @return true if the state was accepted.
+ */
+bool sha3_restoreFullState(sha3_ctx *ctx, const uint8_t *encoded, size_t len);
 
+/**
+ * The number of bytes sha3_encodeFullState will write.
+ */
+size_t sha3_encodedStateSize(const sha3_ctx *ctx);
+
+/**
+ * Write the state, in the encoding of the java digest. See encoding/digest_state.h.
+ *
+ * @return the number of bytes written, sha3_encodedStateSize(ctx).
+ */
 size_t sha3_encodeFullState(const sha3_ctx *ctx, uint8_t *output);
 
 #endif //BC_LTS_C_SHA3_H

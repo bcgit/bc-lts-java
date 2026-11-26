@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <memory.h>
 #include "sha256.h"
+#include "../../encoding/digest_state.h"
 
 void hashBlock(sha256_ctx *ctx, uint8_t *block);
 
@@ -169,28 +170,45 @@ uint32_t sha256_getByteLen(sha256_ctx *ctx) {
     return BUF_SIZE_SHA256;
 }
 
-bool sha256_restoreFullState(sha256_ctx *ctx, const uint8_t *oldState) {
+bool sha256_restoreFullState(sha256_ctx *ctx, const uint8_t *encoded, size_t len) {
 
-    sha256_ctx newState;
-    memcpy(&newState, oldState, sizeof(sha256_ctx));
+    uint8_t buf[DS_SHA2_32_BLOCK];
+    size_t buf_index;
+    uint64_t byteCount;
+    uint32_t h[8];
 
-    if (newState.ident != SHA256_MAGIC) {
+    // Everything is checked before the context is touched.
+    if (!ds_sha2_32_decode(encoded, len, buf, &buf_index, &byteCount, h)) {
         return false;
     }
 
-    if (newState.buf_index >= BUF_SIZE_SHA256) {
-        return false;
-    }
+    memcpy(ctx->buf, buf, BUF_SIZE_SHA256);
+    ctx->buf_index = buf_index;
+    ctx->byteCount = byteCount;
+    memcpy(ctx->state, h, sizeof(h));
+    ctx->s0 = vld1q_u32(&ctx->state[0]);
+    ctx->s1 = vld1q_u32(&ctx->state[4]);
 
-    *ctx = newState;
+    memzero(buf, sizeof(buf));
+    memzero(h, sizeof(h));
 
     return true;
 }
 
+size_t sha256_encodedStateSize(const sha256_ctx *ctx) {
+    return ds_sha2_32_len(ctx->buf_index);
+}
+
 size_t sha256_encodeFullState(const sha256_ctx *ctx, uint8_t *output) {
-    memcpy(output, ctx, sizeof(sha256_ctx));
-    memzero(output + offsetof(sha256_ctx, buf) + ctx->buf_index, BUF_SIZE_SHA256 - ctx->buf_index);
-    return sizeof(sha256_ctx);
+    uint32_t h[8];
+    vst1q_u32(&h[0], ctx->s0);
+    vst1q_u32(&h[4], ctx->s1);
+
+    const size_t len = ds_sha2_32_encode(output, ctx->buf, ctx->buf_index, ctx->byteCount, h);
+
+    memzero(h, sizeof(h));
+
+    return len;
 }
 
 void hashBlock(sha256_ctx *ctx, uint8_t *block) {

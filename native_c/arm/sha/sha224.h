@@ -40,8 +40,25 @@ void sha224_digest(sha224_ctx *ctx, uint8_t *output);
 uint32_t sha224_getSize(sha224_ctx *ctx);
 uint32_t sha224_getByteLen(sha224_ctx *ctx);
 
-bool sha224_restoreFullState(sha224_ctx *ctx, const uint8_t *oldState);
+/**
+ * Load a state written by sha224_encodeFullState, or by the java digest. The state is
+ * checked in full first, and the context is left as it was if it is refused.
+ *
+ * @param len the length of the encoding, which must be exact.
+ * @return true if the state was accepted.
+ */
+bool sha224_restoreFullState(sha224_ctx *ctx, const uint8_t *encoded, size_t len);
 
+/**
+ * The number of bytes sha224_encodeFullState will write for the context as it stands.
+ */
+size_t sha224_encodedStateSize(const sha224_ctx *ctx);
+
+/**
+ * Write the state, in the encoding of the java digest. See encoding/digest_state.h.
+ *
+ * @return the number of bytes written, sha224_encodedStateSize(ctx).
+ */
 size_t sha224_encodeFullState(const sha224_ctx *ctx, uint8_t *output);
 
 static const int8_t __attribute__ ((aligned(16))) _endian_swap_sha224[16] = {
