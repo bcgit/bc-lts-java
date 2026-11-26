@@ -453,6 +453,17 @@ Date: 2026, TBD.
 
 ### 2.1.3 Additional Features and Functionality
 
+- The native entropy source is now available on ARM, from the `RNDRRS` and `RNDR` instructions
+  of CPUs with FEAT_RNG (ARMv8.5, for example Neoverse V1 / V2), with the same retry bound,
+  checks and failure behaviour as `RDSEED` and `RDRAND` on Intel. On such a CPU the `neon-le`
+  library reports the `NRBG` and `DRBG` features and the default entropy source provider seeds
+  from `RNDRRS`, where before it used the SecureRandom fallback. A CPU without FEAT_RNG is
+  unaffected.
+- `org.bouncycastle.native.rand` takes two new values, `SEED` and `RAND`, which select the
+  instruction of the machine: `RDSEED` / `RDRAND` on Intel and `RNDRRS` / `RNDR` on ARM. The
+  Intel names `RDSEED` and `RDRAND` are still accepted, as the same selection on Intel, and are
+  refused on ARM. `NativeServices.getNativeRandInstruction()` returns the instruction in use, and
+  `DumpInfo` prints it alongside the setting, for example `SEED (RNDRRS)`. See README.md.
 - `PGPEncryptedDataList.extractSessionKeyEncryptedData(boolean)` has been added; see above.
 - The `org.bouncycastle.pkcs12.pbkdf2_it_count` property (`Properties.PKCS12_PBKDF2_IT_COUNT`)
   sets the PBKDF2 iteration count for a PBMAC1-protected PKCS#12 file's MAC, default 65,536.

@@ -10,7 +10,27 @@ def arch_ = System.getProperty("os.arch", "").toLowerCase();
 def appendix = ""
 
 def ignoreJava = "sha512,sha384,sha256,sha224,sha3,shake,gcm,cbc,ecb,rand,seed,cfb,ctr,es,slhdsa_sha256,ccm,gcmsiv" // mlkem
-def igoreNeon = "rand,seed,es,gcmsiv,nops,slhdsa_sha256"
+
+//
+// The ARM entropy tests need FEAT_RNG (the RNDR and RNDRRS registers), which older cores such as
+// Neoverse N1 do not have. Where the host does not report it the tests are skipped, as they are for
+// the java variant; where it does, a missing native entropy source is a failure. Linux reports the
+// feature as "rng" in /proc/cpuinfo, and macOS through sysctl.
+//
+def hostHasArmRng = {
+    try {
+        def cpuinfo = new File("/proc/cpuinfo")
+        if (cpuinfo.exists()) {
+            return cpuinfo.readLines().any { it.startsWith("Features") && it.split(/\s+/).contains("rng") }
+        }
+        def proc = ["sysctl", "-n", "hw.optional.arm.FEAT_RNG"].execute()
+        proc.waitFor()
+        return proc.exitValue() == 0 && proc.text.trim() == "1"
+    } catch (Exception ignored) {
+        return false
+    }
+}
+def igoreNeon = (hostHasArmRng() ? "" : "rand,seed,es,") + "gcmsiv,nops,slhdsa_sha256"
 def ignoreIntel = "sha512,sha384,shake,sha3"
 
 def testIgnore = ignoreJava;

@@ -5,8 +5,10 @@ import org.bouncycastle.util.Arrays;
 import org.junit.Test;
 
 /**
- * Boundary / limit test for the hardware-RNG native bridge (native_c/intel/jni/rand_jni.c,
- * surfaced through the package-private NativeEntropySource). The bridge is stateless: there is
+ * Boundary / limit test for the hardware-RNG native bridge (native_c/intel/jni/rand_jni.c for
+ * RDSEED / RDRAND and native_c/arm/jni/rand_jni.c for RNDRRS / RNDR, surfaced through the
+ * package-private NativeEntropySource). The two bridges keep one contract, so every test here
+ * runs against whichever one the host loads. The bridge is stateless: there is
  * no native ref to make or dispose as the symmetric ciphers have.
  * <p>
  * The bridge validates its input in this order, and the order is what decides which exception a
@@ -16,7 +18,7 @@ import org.junit.Test;
  * <li>buf == null -&gt; NullPointerException("array cannot be null")</li>
  * <li>buf.length % 8 != 0 -&gt; IllegalArgumentException("array must be multiple of modulus")</li>
  * <li>maxRetries &lt; 0 -&gt; IllegalArgumentException("maxRetries must be &gt;= 0")</li>
- * <li>the CPU lacks RDSEED / RDRAND -&gt; IllegalStateException("... is not supported by this CPU")</li>
+ * <li>the CPU lacks the instruction -&gt; IllegalStateException("... is not supported by this CPU")</li>
  * </ol>
  * <p>
  * maxRetries bounds the hardware instruction: one attempt then up to maxRetries more, per 64-bit
@@ -30,7 +32,7 @@ import org.junit.Test;
  * <ul>
  * <li>IllegalStateException("unable to obtain ptr to valid array"): the JVM does not let a test
  * hand a bad array across the JNI boundary.</li>
- * <li>IllegalStateException("RDSEED / RDRAND is not supported by this CPU"): the service is only
+ * <li>IllegalStateException("RDSEED / RDRAND / RNDRRS / RNDR is not supported by this CPU"): the service is only
  * wired where the probe reports the instruction, so a host that registers DRBG or NRBG cannot
  * reach it, and a host that does not registers no service and skips these tests.</li>
  * <li>IllegalStateException("... persistently failed to produce entropy"): this needs a real
@@ -375,8 +377,8 @@ public class NativeEntropyLimitTest
     }
 
     /**
-     * The RDRAND loop in the native code is not otherwise exercised on a CPU that has RDSEED,
-     * because AUTO prefers RDSEED there.
+     * The RDRAND / RNDR loop in the native code is not otherwise exercised on a CPU that has
+     * RDSEED / RNDRRS, because AUTO prefers the seed instruction there.
      */
     @Test
     public void testRdrandPathFillsBuffer()
@@ -396,7 +398,8 @@ public class NativeEntropyLimitTest
         byte[] buf = new byte[64];
         es.seedBuffer(buf, false, DefaultNativeServices.DEFAULT_MAX_RNG_RETRIES);
 
-        TestCase.assertFalse("RDRAND buffer must not be all zeroes", allZero(buf));
+        TestCase.assertFalse("RDRAND / RNDR buffer must not be all zeroes", allZero(buf));
+        assertEveryWordLandsAndDiffers(es, buf, false);
     }
 
     @Test
@@ -417,12 +420,105 @@ public class NativeEntropyLimitTest
         byte[] buf = new byte[64];
         es.seedBuffer(buf, true, DefaultNativeServices.DEFAULT_MAX_RNG_RETRIES);
 
-        TestCase.assertFalse("RDSEED buffer must not be all zeroes", allZero(buf));
+        TestCase.assertFalse("RDSEED / RNDRRS buffer must not be all zeroes", allZero(buf));
+        assertEveryWordLandsAndDiffers(es, buf, true);
+    }
+
+    /**
+     * A filled buffer is not enough: a bridge that wrote one word and stopped, wrote the same
+     * word to every position, or handed back the same buffer on every call fills it too. Every
+     * 64 bit word must be there, no two alike, and a second read must not repeat the first.
+     */
+    private void assertEveryWordLandsAndDiffers(NativeEntropySource es, byte[] first, boolean useSeed)
+    {
+        for (int off = 0; off != first.length; off += 8)
+        {
+            byte[] word = Arrays.copyOfRange(first, off, off + 8);
+
+            TestCase.assertFalse("word at " + off + " missing", allZero(word));
+
+            for (int other = off + 8; other != first.length; other += 8)
+            {
+                TestCase.assertFalse("words at " + off + " and " + other + " are the same",
+                    Arrays.areEqual(word, Arrays.copyOfRange(first, other, other + 8)));
+            }
+        }
+
+        byte[] second = new byte[first.length];
+        es.seedBuffer(second, useSeed, DefaultNativeServices.DEFAULT_MAX_RNG_RETRIES);
+
+        TestCase.assertFalse("the second read repeated the first", Arrays.areEqual(first, second));
+    }
+
+    /**
+     * The seed instruction declines routinely, and more often the more threads are asking: it is
+     * one hardware source for the whole machine. The shipped retry budget has to cover that with
+     * every core drawing on it at once, which is the worst the host itself can do to it. Each
+     * thread takes far more than a seed's worth, so a budget that is only just enough fails here.
+     */
+    @Test
+    public void testSeedPathHoldsUnderContention()
+            throws Exception
+    {
+        NativeLoader.loadDriver();
+
+        if (!CryptoServicesRegistrar.hasEnabledService(NativeServices.NRBG))
+        {
+            System.out.println("Skipping testSeedPathHoldsUnderContention, no native seed instruction: "
+                + NativeLoader.getNativeStatusMessage());
+            return;
+        }
+
+        final NativeEntropySource es = new NativeEntropySource(512);
+        final int threads = Math.max(2, Runtime.getRuntime().availableProcessors());
+        final Throwable[] failures = new Throwable[threads];
+        Thread[] workers = new Thread[threads];
+
+        for (int t = 0; t != threads; t++)
+        {
+            final int index = t;
+            workers[t] = new Thread(new Runnable()
+            {
+                public void run()
+                {
+                    try
+                    {
+                        byte[] buf = new byte[64];
+                        for (int i = 0; i != 500; i++)
+                        {
+                            es.seedBuffer(buf, true, DefaultNativeServices.DEFAULT_MAX_RNG_RETRIES);
+                            if (allZero(buf))
+                            {
+                                throw new IllegalStateException("buffer not filled on read " + i);
+                            }
+                        }
+                    }
+                    catch (Throwable e)
+                    {
+                        failures[index] = e;
+                    }
+                }
+            });
+        }
+
+        for (int t = 0; t != threads; t++)
+        {
+            workers[t].start();
+        }
+        for (int t = 0; t != threads; t++)
+        {
+            workers[t].join();
+        }
+        for (int t = 0; t != threads; t++)
+        {
+            TestCase.assertNull("thread " + t + " of " + threads + " failed: " + failures[t], failures[t]);
+        }
     }
 
     /**
      * With no selection property set the services report AUTO, and a source built on this
-     * machine follows the CPU: RDSEED where NRBG is present, RDRAND otherwise.
+     * machine follows the CPU: the seed instruction (RDSEED, RNDRRS) where NRBG is present, the
+     * random instruction (RDRAND, RNDR) otherwise.
      */
     @Test
     public void testConstructorHonoursAuto()

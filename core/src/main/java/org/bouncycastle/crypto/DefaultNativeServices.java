@@ -17,7 +17,8 @@ class DefaultNativeServices
     private static final Logger LOG = Logger.getLogger(DefaultNativeServices.class.getName());
 
     /**
-     * Default maximum number of retries for the hardware RNG instructions (RDSEED/RDRAND).
+     * Default maximum number of retries for the hardware RNG instructions, RDSEED / RDRAND on
+     * Intel and RNDRRS / RNDR on ARM.
      */
     static final int DEFAULT_MAX_RNG_RETRIES = 1500;
 
@@ -73,7 +74,7 @@ class DefaultNativeServices
     /**
      * Read the hardware entropy instruction from Properties.NATIVE_RAND_SOURCE. Where the
      * property is not set at all NativeServices.RandSource.AUTO is returned. Where it is set it
-     * must hold one of RDRAND, RDSEED, AUTO or NONE, anything else is rejected rather than
+     * must hold one of SEED, RAND, RDSEED, RDRAND, AUTO or NONE, anything else is rejected rather than
      * silently replaced with the default. The match is exact, in the same way that the retry
      * property does not trim its value.
      */
@@ -93,7 +94,7 @@ class DefaultNativeServices
         catch (IllegalArgumentException e)
         {
             throw new IllegalArgumentException(
-                Properties.NATIVE_RAND_SOURCE + " must be one of RDRAND, RDSEED, AUTO or NONE: " + value);
+                Properties.NATIVE_RAND_SOURCE + " must be one of SEED, RAND, RDSEED, RDRAND, AUTO or NONE: " + value);
         }
     }
 
@@ -102,14 +103,15 @@ class DefaultNativeServices
      * <p>
      * The value comes from the system/security property org.bouncycastle.native.rand. Where that
      * property is not set at all the value is {@link NativeServices.RandSource#AUTO}, which uses
-     * RDSEED where the CPU has it, otherwise RDRAND, otherwise the SecureRandom fallback. Where
-     * it is set it must hold one of RDRAND, RDSEED, AUTO or NONE.
+     * SEED where the CPU has it, otherwise RAND, otherwise the SecureRandom fallback. Where it is
+     * set it must hold one of SEED, RAND, RDSEED, RDRAND, AUTO or NONE.
      * </p>
      * <p>
-     * RDRAND and RDSEED force the instruction: on a CPU that does not have the forced one, and
-     * with the native layer otherwise on, the entropy source throws rather than quietly using the
-     * other instruction. NONE turns the native entropy source off and selects the SecureRandom
-     * fallback.
+     * SEED and RAND force the instruction, RDSEED / RDRAND on Intel and RNDRRS / RNDR on ARM: on
+     * a CPU that does not have the forced one, and with the native layer otherwise on, the entropy
+     * source throws rather than quietly using the other instruction. RDSEED and RDRAND do the same
+     * by the Intel name, and so are always refused on ARM. NONE turns the native entropy source
+     * off and selects the SecureRandom fallback.
      * </p>
      *
      * @return the selected source.
@@ -120,6 +122,23 @@ class DefaultNativeServices
         checkProperties();
 
         return nativeRandSource;
+    }
+
+    /**
+     * Return the name of the hardware instruction the native entropy source uses on this machine
+     * for the current selection, or null where the native entropy source is not in use.
+     *
+     * @throws IllegalArgumentException where either native entropy property holds a bad value.
+     * @throws IllegalStateException    where a forced instruction is absent with the native layer on.
+     */
+    static String nativeRandInstruction()
+    {
+        if (!NativeEntropySource.isAvailable())
+        {
+            return null;
+        }
+
+        return NativeEntropySource.instructionName(NativeEntropySource.resolveUseSeedSource(), NativeEntropySource.isARM());
     }
 
     /**
@@ -152,8 +171,8 @@ class DefaultNativeServices
     }
 
     /**
-     * Return the maximum number of times a hardware RNG instruction (RDSEED/RDRAND) is retried
-     * before a failure is declared. A return of 0 means the instruction is retried indefinitely.
+     * Return the maximum number of times a hardware RNG instruction is retried before a failure
+     * is declared. A return of 0 means the instruction is retried indefinitely.
      * <p>
      * The initial value comes from the system/security property
      * org.bouncycastle.native.rand.max_retries. Where that property is not set at all the value

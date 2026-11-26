@@ -19,6 +19,7 @@ struct cpuid_info {
     bool arm64;
     bool sve2;
     bool le;
+    bool rng;   /* FEAT_RNG: the RNDR and RNDRRS registers */
 };
 
 bool is_le() {

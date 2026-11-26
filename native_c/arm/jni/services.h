@@ -25,6 +25,7 @@
 #define BC_FEAT_SHA256 (1u << 3)   /* FEAT_SHA256: SHA256H/SHA256SU...        */
 #define BC_FEAT_SHA512 (1u << 4)   /* FEAT_SHA512: SHA512H/SHA512SU...        */
 #define BC_FEAT_SHA3   (1u << 5)   /* FEAT_SHA3: EOR3/RAX1/XAR/BCAX           */
+#define BC_FEAT_RNG    (1u << 6)   /* FEAT_RNG: the RNDR and RNDRRS registers */
 
 typedef enum {
     BC_SVC_ECB = 0,
@@ -39,6 +40,8 @@ typedef enum {
     BC_SVC_SHA512,
     BC_SVC_SHA3,
     BC_SVC_SHAKE,
+    BC_SVC_RAND,
+    BC_SVC_SEED,
     BC_SVC_COUNT
 } bc_arm_service;
 
@@ -62,6 +65,9 @@ static inline uint32_t bc_arm_host_feature_mask(const struct cpuid_info *info) {
     if (info->sha3) {
         mask |= BC_FEAT_SHA3;
     }
+    if (info->rng) {
+        mask |= BC_FEAT_RNG;
+    }
     return mask;
 }
 
@@ -83,6 +89,10 @@ static inline int bc_arm_service_available(const struct cpuid_info *info, bc_arm
             [BC_SVC_SHA512] = BC_FEAT_NEON | BC_FEAT_SHA512,
             [BC_SVC_SHA3]   = BC_FEAT_NEON | BC_FEAT_SHA3,
             [BC_SVC_SHAKE]  = BC_FEAT_NEON | BC_FEAT_SHA3,
+            /* RNDR (the DRBG service) and RNDRRS (the NRBG service) are system
+               register reads, not NEON, and both come with the one feature. */
+            [BC_SVC_RAND]   = BC_FEAT_RNG,
+            [BC_SVC_SEED]   = BC_FEAT_RNG,
     };
 
     if ((unsigned int) svc >= (unsigned int) BC_SVC_COUNT) {

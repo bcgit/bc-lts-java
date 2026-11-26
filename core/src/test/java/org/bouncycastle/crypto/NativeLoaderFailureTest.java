@@ -33,7 +33,7 @@ public class NativeLoaderFailureTest
     private static final String OK = "CHILD-OK";
 
     private static final String BAD_RAND = "java.lang.IllegalArgumentException: "
-        + "org.bouncycastle.native.rand must be one of RDRAND, RDSEED, AUTO or NONE: ";
+        + "org.bouncycastle.native.rand must be one of SEED, RAND, RDSEED, RDRAND, AUTO or NONE: ";
     private static final String BAD_RETRIES = "java.lang.IllegalArgumentException: "
         + "org.bouncycastle.native.rand.max_retries must be an integer of 0 or greater: ";
 
@@ -46,7 +46,8 @@ public class NativeLoaderFailureTest
     public void testBadRandSourceRefused()
         throws Exception
     {
-        String[] values = {"BOGUS", "rdseed", " RDSEED", "RDSEED ", ""};
+        // RNDR and RNDRRS are the ARM instructions, not settings: SEED and RAND select them
+        String[] values = {"BOGUS", "rdseed", " RDSEED", "RDSEED ", "seed", " SEED", "SEED ", "RNDR", "RNDRRS", ""};
         for (int i = 0; i != values.length; i++)
         {
             assertSettingRefused("-Dorg.bouncycastle.native.rand=" + values[i], BAD_RAND + values[i]);
@@ -94,6 +95,75 @@ public class NativeLoaderFailureTest
         r.assertOutputContains("RAND=AUTO");
         r.assertOutputContains("RETRIES=1500");
         r.assertOutputContains("ENTROPY1=OK");
+    }
+
+    /**
+     * SEED and RAND select the instruction of the machine, and the instruction reported alongside
+     * is the one for this architecture: RDSEED / RDRAND on Intel, RNDRRS / RNDR on ARM. The Intel
+     * names select the same on Intel, and on ARM are refused by name when the entropy source is
+     * asked for, rather than quietly mapped to the ARM instruction.
+     */
+    public void testPlatformRandSettings()
+        throws Exception
+    {
+        NativeLoader.loadDriver();
+
+        boolean arm = NativeEntropySource.isARM();
+        boolean hasSeed = CryptoServicesRegistrar.hasEnabledService(NativeServices.NRBG);
+        boolean hasRand = CryptoServicesRegistrar.hasEnabledService(NativeServices.DRBG);
+
+        if (hasSeed)
+        {
+            assertInstruction("SEED", arm ? "RNDRRS" : "RDSEED");
+        }
+        if (hasRand)
+        {
+            assertInstruction("RAND", arm ? "RNDR" : "RDRAND");
+        }
+
+        if (!arm)
+        {
+            if (hasSeed)
+            {
+                assertInstruction("RDSEED", "RDSEED");
+            }
+            if (hasRand)
+            {
+                assertInstruction("RDRAND", "RDRAND");
+            }
+        }
+        else if (NativeLoader.isNativeAvailable())
+        {
+            String[] names = {"RDSEED", "RDRAND"};
+            for (int i = 0; i != names.length; i++)
+            {
+                String message = "java.lang.IllegalStateException: " + names[i] + " selected but not supported by this CPU";
+
+                Result r = runChild(null, "-Dorg.bouncycastle.native.rand=" + names[i]);
+                r.assertOk();
+                // the setting itself is a good one, and is reported as given
+                r.assertOutputContains("RAND=" + names[i]);
+                r.assertOutputContains("INSTRUCTION=FAIL " + message);
+                r.assertOutputContains("ENTROPY1=FAIL " + message);
+                r.assertOutputContains("ENTROPY2=FAIL " + message);
+            }
+        }
+
+        // NONE has no instruction, on any machine
+        Result r = runChild(null, "-Dorg.bouncycastle.native.rand=NONE");
+        r.assertOk();
+        r.assertOutputContains("INSTRUCTION=null");
+    }
+
+    private void assertInstruction(String setting, String instruction)
+        throws Exception
+    {
+        Result r = runChild(null, "-Dorg.bouncycastle.native.rand=" + setting);
+        r.assertOk();
+        r.assertOutputContains("RAND=" + setting);
+        r.assertOutputContains("INSTRUCTION=" + instruction);
+        r.assertOutputContains("ENTROPY1=OK");
+        r.assertOutputContains("ENTROPY2=OK");
     }
 
     /**
@@ -280,6 +350,14 @@ public class NativeLoaderFailureTest
             catch (RuntimeException e)
             {
                 System.out.println("RAND=FAIL " + e);
+            }
+            try
+            {
+                System.out.println("INSTRUCTION=" + services.getNativeRandInstruction());
+            }
+            catch (RuntimeException e)
+            {
+                System.out.println("INSTRUCTION=FAIL " + e);
             }
             try
             {

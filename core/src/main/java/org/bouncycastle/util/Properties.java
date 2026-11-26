@@ -631,14 +631,15 @@ public class Properties
     public static final String LMS_MAX_SEED_LENGTH = "org.bouncycastle.lms.max_seed_length";
 
     /**
-     * Maximum number of retries for the hardware RNG instructions (RDSEED/RDRAND) used by the
-     * native entropy source, before a failure is declared.
+     * Maximum number of retries for the hardware RNG instructions (RDSEED / RDRAND on Intel,
+     * RNDRRS / RNDR on ARM) used by the native entropy source, before a failure is declared.
      */
     public static final String NATIVE_RAND_MAX_RETRIES = "org.bouncycastle.native.rand.max_retries";
 
     /**
-     * Selects the hardware entropy instruction (RDRAND, RDSEED, AUTO, or NONE) used by the native
-     * entropy source.
+     * Selects the hardware entropy instruction (SEED, RAND, AUTO, or NONE) used by the native
+     * entropy source. SEED is RDSEED on Intel and RNDRRS on ARM, RAND is RDRAND on Intel and RNDR
+     * on ARM. The Intel names RDSEED and RDRAND are also accepted, and refused on ARM.
      */
     public static final String NATIVE_RAND_SOURCE = "org.bouncycastle.native.rand";
 
