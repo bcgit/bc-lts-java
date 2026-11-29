@@ -404,6 +404,9 @@ Date: 2026, TBD.
 
 **OpenPGP (pg).**
 
+- `PGPCompressedData.getDataStream()` never ended the `Inflater` it created for ZIP data, leaving
+  its native memory allocated until garbage collection; closing the stream now ends it (github
+  bc-java #2580, bc-java 1c5aad654f).
 - Decrypting an OpenPGP message in two steps - recovering the session key from a SKESK packet and
   then decrypting the SEIPD v1 body through `PGPEncryptedDataList.extractSessionKeyEncryptedData()` -
   stopped detecting a wrong passphrase once 2.73.12 suppressed the legacy CFB quick check for every
