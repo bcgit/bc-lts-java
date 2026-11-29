@@ -19,6 +19,7 @@ public class DumpInfo
         //-DM System.out.println
         //-DM System.out.println
         //-DM System.out.println
+        //-DM System.out.println
         System.out.println(CryptoServicesRegistrar.getInfo());
 
         if (CryptoServicesRegistrar.isNativeEnabled())
@@ -31,12 +32,21 @@ public class DumpInfo
             System.out.println("Native Features: " + String.join(" ", nativeServices.getFeatureSet()));
 
             // The rand lines only mean something where the loaded library has a hardware RNG at
-            // all. On a library without one (for example neon-le) the selection cannot take effect,
-            // so printing it would suggest a hardware source that is not there.
+            // all. On a CPU without one (for example an ARM core without FEAT_RNG) the selection
+            // cannot take effect, so printing it would suggest a hardware source that is not there.
             if (nativeServices.hasService(NativeServices.NRBG) || nativeServices.hasService(NativeServices.DRBG))
             {
-                System.out.println("Native Rand Source: " + nativeServices.getNativeRandSource());
-                System.out.println("Native Rand Max Retries: " + nativeServices.getMaxRNGRetries());
+                // a bad value of either native entropy property is reported here rather than
+                // stopping the dump: the getters throw it, as the native entropy source does.
+                try
+                {
+                    System.out.println("Native Rand Source: " + describeRandSource(nativeServices));
+                    System.out.println("Native Rand Max Retries: " + nativeServices.getMaxRNGRetries());
+                }
+                catch (IllegalArgumentException e)
+                {
+                    System.out.println("Native Rand Source: unavailable: " + e.getMessage());
+                }
             }
             System.out.println("");
 
@@ -105,4 +115,26 @@ public class DumpInfo
     }
 
 
+
+    /**
+     * Return the native.rand setting with the instruction it maps to on this machine alongside,
+     * "SEED (RDSEED)" on Intel and "SEED (RNDRRS)" on ARM. NONE has no instruction, and neither
+     * has a setting the native entropy source is not serving.
+     */
+    private static String describeRandSource(NativeServices nativeServices)
+    {
+        NativeServices.RandSource source = nativeServices.getNativeRandSource();
+
+        try
+        {
+            String instruction = nativeServices.getNativeRandInstruction();
+
+            return instruction == null ? source.toString() : source + " (" + instruction + ")";
+        }
+        catch (IllegalStateException e)
+        {
+            // a forced instruction this CPU does not have
+            return source + " (unavailable: " + e.getMessage() + ")";
+        }
+    }
 }

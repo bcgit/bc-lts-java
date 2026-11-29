@@ -530,7 +530,7 @@ public class SHA3NativeDigestTests
 
         try
         {
-            new SHA3NativeDigest().restoreState(new byte[saneState.length - 2], 0);
+            new SHA3NativeDigest().restoreState(new byte[406 - 1], 0);
             fail("too short");
         }
         catch (Exception ex)
@@ -550,61 +550,10 @@ public class SHA3NativeDigestTests
         }
 
 
-        // At length should fail.
-        try
-        {
-            // Check bufPtr limit test
-
-            byte[] state = Arrays.clone(saneState);
-
-
-            //
-            // Our sane state has four bytes written to it, so both bufPtr and byteCount should be four.
-            // Here we find every four in the state and set it to 64, because we cannot guarantee the position
-            // within in the struct that the LSB of bufPtr will be.
-            // This will enable us to assert that length checking of encoded bufPtr is correct.
-
-            for (int t = 0; t < state.length; t++)
-            {
-                if (state[t] == 5)
-                {
-                    state[t] = (byte) 144;
-                    break;
-                }
-            }
-
-            new SHA3NativeDigest().restoreState(state, 0);
-            fail("should fail on bufPtr value at 145");
-        }
-        catch (Exception ex)
-        {
-            TestCase.assertTrue(ex.getMessage().contains("invalid sha3 encoded state"));
-        }
-
-
-        // Over length should fail
-        try
-        {
-            // Check bufPtr limit test
-
-            byte[] state = Arrays.clone(saneState);
-
-
-            for (int t = 0; t < state.length; t++)
-            {
-                if (state[t] == 5)
-                {
-                    state[t] = (byte) 145;
-                }
-            }
-
-            new SHA3NativeDigest().restoreFullState(state, 0);
-            fail("should fail on bufPtr value exceeding 145");
-        }
-        catch (Exception ex)
-        {
-            TestCase.assertTrue(ex.getMessage().contains("invalid sha3 encoded state"));
-        }
+        //
+        // The limits of each field of the encoded state, and the digest being left as it was by a
+        // refused state, are in NativeDigestStateEncodingTest, which knows the layout.
+        //
 
     }
 
@@ -651,49 +600,10 @@ public class SHA3NativeDigestTests
 
             //
             //
-            SHA3NativeDigest dig = new SHA3NativeDigest(bitLen);
-            dig.update((byte) 1);
-            dig.update((byte) 1);
-            dig.update((byte) 1);
-            dig.update((byte) 1);
-            dig.update((byte) 5);
-            byte[] saneState = dig.getEncodedState();
-
-            int indexOfFive = -1;
-            for (int t = 0; t < saneState.length; t++)
-            {
-                if (saneState[t] == 5)
-                {
-                    indexOfFive = t;
-                    break;
-                }
-            }
-            TestCase.assertTrue("bufPtr not found in encoded state", indexOfFive >= 0);
-
-            new SHA3NativeDigest(bitLen).restoreFullState(saneState, 0);
-
             //
+            // A buffer index at and past the rate, and every other field of the encoded state at its
+            // limits, are in NativeDigestStateEncodingTest, which knows the layout.
             //
-            for (int bufPtr : new int[]{rate, rate + ((bufSize - rate) / 2), bufSize - 1, bufSize})
-            {
-                if (bufPtr < rate)
-                {
-                    continue;
-                }
-
-                byte[] state = Arrays.clone(saneState);
-                state[indexOfFive] = (byte) bufPtr;
-
-                try
-                {
-                    new SHA3NativeDigest(bitLen).restoreFullState(state, 0);
-                    fail("SHA3-" + bitLen + " accepted bufPtr " + bufPtr + " >= rate " + rate);
-                }
-                catch (Exception ex)
-                {
-                    TestCase.assertTrue(ex.getMessage().contains("invalid sha3 encoded state"));
-                }
-            }
         }
     }
 
@@ -740,7 +650,7 @@ public class SHA3NativeDigestTests
 
         try
         {
-            new SHA3NativeDigest().restoreState(new byte[saneState.length - 2], 0);
+            new SHA3NativeDigest().restoreState(new byte[406 - 1], 0);
             fail("too short");
         }
         catch (Exception ex)
@@ -761,61 +671,10 @@ public class SHA3NativeDigestTests
         }
 
 
-        // At length should fail.
-        try
-        {
-            // Check bufPtr limit test
-
-            byte[] state = Arrays.clone(saneState);
-
-
-            //
-            // Our sane state has four bytes written to it, so both bufPtr and byteCount should be four.
-            // Here we find every four in the state and set it to 64, because we cannot guarantee the position
-            // within in the struct that the LSB of bufPtr will be.
-            // This will enable us to assert that length checking of encoded bufPtr is correct.
-
-            for (int t = 0; t < state.length; t++)
-            {
-                if (state[t] == 4)
-                {
-                    state[t] = (byte) 144;
-                }
-            }
-
-            new SHA3NativeDigest().restoreState(state, 0);
-            fail("should fail on bufPtr value exceeding 144");
-        }
-        catch (Exception ex)
-        {
-            TestCase.assertTrue(ex.getMessage().contains("invalid sha3 encoded state"));
-        }
-
-
-        // Over length should fail
-        try
-        {
-            // Check bufPtr limit test
-
-            byte[] state = Arrays.clone(saneState);
-
-
-            for (int t = 0; t < state.length; t++)
-            {
-                if (state[t] == 4)
-                {
-                    state[t] = (byte) 144;
-                }
-            }
-
-            new SHA3NativeDigest().restoreState(state, 0);
-            fail("should fail on bufPtr value exceeding 144");
-        }
-        catch (Exception ex)
-        {
-            TestCase.assertTrue(ex.getMessage().contains("invalid sha3 encoded state"));
-        }
-
+        //
+        // The limits of each field of the encoded state, and the digest being left as it was by a
+        // refused state, are in NativeDigestStateEncodingTest, which knows the layout.
+        //
 
     }
 

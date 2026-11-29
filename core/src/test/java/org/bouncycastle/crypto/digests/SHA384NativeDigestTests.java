@@ -479,7 +479,7 @@ public class SHA384NativeDigestTests
 
         try
         {
-            new SHA384NativeDigest().restoreState(new byte[saneState.length - 2], 0);
+            new SHA384NativeDigest().restoreState(new byte[97 - 1], 0);
             fail("too short");
         }
         catch (Exception ex)
@@ -490,7 +490,7 @@ public class SHA384NativeDigestTests
 
         try
         {
-            new SHA384NativeDigest().restoreState(new byte[saneState.length], 0);
+            new SHA384NativeDigest().restoreState(new byte[saneState.length + 8], 0);
             fail("bad id");
         }
         catch (Exception ex)
@@ -499,61 +499,10 @@ public class SHA384NativeDigestTests
         }
 
 
-        // At length should fail.
-        try
-        {
-            // Check bufPtr limit test
-
-            byte[] state = Arrays.clone(saneState);
-
-
-            //
-            // Our sane state has four bytes written to it, so both bufPtr and byteCount should be four.
-            // Here we find every four in the state and set it to 64, because we cannot guarantee the position
-            // within in the struct that the LSB of bufPtr will be.
-            // This will enable us to assert that length checking of encoded bufPtr is correct.
-
-            for (int t = 0; t < state.length; t++)
-            {
-                if (state[t] == 4)
-                {
-                    state[t] = (byte) 128;
-                    break;
-                }
-            }
-
-            new SHA384NativeDigest().restoreState(state, 0);
-            fail("should fail on bufPtr value exceeding 64");
-        }
-        catch (Exception ex)
-        {
-            TestCase.assertTrue(ex.getMessage().contains("invalid sha384 encoded state"));
-        }
-
-
-        // Over length should fail
-        try
-        {
-            // Check bufPtr limit test
-
-            byte[] state = Arrays.clone(saneState);
-
-
-            for (int t = 0; t < state.length; t++)
-            {
-                if (state[t] == 4)
-                {
-                    state[t] = (byte) 129;
-                }
-            }
-
-            new SHA384NativeDigest().restoreFullState(state, 0);
-            fail("should fail on bufPtr value exceeding 64");
-        }
-        catch (Exception ex)
-        {
-            TestCase.assertTrue(ex.getMessage().contains("invalid sha384 encoded state"));
-        }
+        //
+        // The limits of each field of the encoded state, and the digest being left as it was by a
+        // refused state, are in NativeDigestStateEncodingTest, which knows the layout.
+        //
 
     }
 
@@ -600,7 +549,7 @@ public class SHA384NativeDigestTests
 
         try
         {
-            new SHA384NativeDigest().restoreState(new byte[saneState.length - 2], 0);
+            new SHA384NativeDigest().restoreState(new byte[97 - 1], 0);
             fail("too short");
         }
         catch (Exception ex)
@@ -611,8 +560,9 @@ public class SHA384NativeDigestTests
 
         try
         {
-            // All zeroes.
-            new SHA384NativeDigest().restoreFullState(new byte[saneState.length], 0);
+            // All zeroes, and a word longer than a state with no words buffered is. All zeroes at
+            // the right length is a state: the encoding is the java digest's, which has no ident.
+            new SHA384NativeDigest().restoreFullState(new byte[saneState.length + 8], 0);
             fail("bad id");
         }
         catch (Exception ex)
@@ -621,61 +571,10 @@ public class SHA384NativeDigestTests
         }
 
 
-        // At length should fail.
-        try
-        {
-            // Check bufPtr limit test
-
-            byte[] state = Arrays.clone(saneState);
-
-
-            //
-            // Our sane state has four bytes written to it, so both bufPtr and byteCount should be four.
-            // Here we find every four in the state and set it to 64, because we cannot guarantee the position
-            // within in the struct that the LSB of bufPtr will be.
-            // This will enable us to assert that length checking of encoded bufPtr is correct.
-
-            for (int t = 0; t < state.length; t++)
-            {
-                if (state[t] == 4)
-                {
-                    state[t] = (byte) 128;
-                }
-            }
-
-            new SHA384NativeDigest().restoreState(state, 0);
-            fail("should fail on bufPtr value exceeding 64");
-        }
-        catch (Exception ex)
-        {
-            TestCase.assertTrue(ex.getMessage().contains("invalid sha384 encoded state"));
-        }
-
-
-        // Over length should fail
-        try
-        {
-            // Check bufPtr limit test
-
-            byte[] state = Arrays.clone(saneState);
-
-
-            for (int t = 0; t < state.length; t++)
-            {
-                if (state[t] == 4)
-                {
-                    state[t] = (byte) 129;
-                }
-            }
-
-            new SHA384NativeDigest().restoreState(state, 0);
-            fail("should fail on bufPtr value exceeding 64");
-        }
-        catch (Exception ex)
-        {
-            TestCase.assertTrue(ex.getMessage().contains("invalid sha384 encoded state"));
-        }
-
+        //
+        // The limits of each field of the encoded state, and the digest being left as it was by a
+        // refused state, are in NativeDigestStateEncodingTest, which knows the layout.
+        //
 
     }
 

@@ -63,11 +63,7 @@ public class SHA512Digest
     {
         if (CryptoServicesRegistrar.hasEnabledService(NativeServices.SHA512))
         {
-            SHA512NativeDigest sha512 = new SHA512NativeDigest();
-
-            sha512.restoreFullState(encoded, offset);
-
-            return sha512;
+            return new SHA512NativeDigest(encoded, offset);
         }
 
         return new SHA512Digest(encoded);

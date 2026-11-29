@@ -42,41 +42,72 @@ public interface NativeServices
 
     /**
      * The hardware entropy instruction used by the native entropy source.
+     * <p>
+     * SEED and RAND name the two kinds of instruction without naming the CPU, and map to the
+     * instruction of the machine the library is running on:
+     * </p>
+     * <table>
+     * <caption>Mapping of the settings to the hardware instructions</caption>
+     * <tr><th>Setting</th><th>Intel (x86_64)</th><th>ARM (aarch64, FEAT_RNG)</th><th>Feature</th></tr>
+     * <tr><td>SEED</td><td>RDSEED</td><td>RNDRRS</td><td>{@link #NRBG}</td></tr>
+     * <tr><td>RAND</td><td>RDRAND</td><td>RNDR</td><td>{@link #DRBG}</td></tr>
+     * </table>
+     * <p>
+     * RAND returns the output of the CPU's DRBG. SEED returns the output of the CPU's entropy
+     * source on Intel, and on ARM the output of the DRBG after it has been reseeded from the true
+     * random source for that read.
+     * </p>
+     * <p>
+     * RDSEED and RDRAND are the Intel instructions by name. On Intel they are the same selection
+     * as SEED and RAND. On ARM there is no such instruction, so they are refused in the same way
+     * as any other forced instruction the CPU does not have.
+     * </p>
      */
     enum RandSource
     {
         /**
-         * Use RDRAND, on a CPU with RDSEED as well.
+         * Use RDRAND, the Intel instruction, on a CPU with RDSEED as well. On Intel this is the
+         * same selection as {@link #RAND}.
          */
         RDRAND,
         /**
-         * Use RDSEED.
+         * Use RDSEED, the Intel instruction. On Intel this is the same selection as {@link #SEED}.
          */
         RDSEED,
         /**
-         * Use RDSEED where the CPU has it, otherwise RDRAND, otherwise the SecureRandom fallback.
+         * Use SEED where the CPU has it, otherwise RAND, otherwise the SecureRandom fallback.
          */
         AUTO,
         /**
          * Do not use the native entropy source, use the SecureRandom fallback.
          */
-        NONE
+        NONE,
+        /**
+         * Use the seed instruction of this machine: RDSEED on Intel, RNDRRS on ARM.
+         */
+        SEED,
+        /**
+         * Use the random instruction of this machine, on a CPU with the seed instruction as well:
+         * RDRAND on Intel, RNDR on ARM.
+         */
+        RAND
     }
 
     /**
      * Return the hardware entropy instruction selected for the native entropy source.
      * <p>
      * The value comes from the system/security property org.bouncycastle.native.rand. Where that
-     * property is not set at all the value is {@link RandSource#AUTO}, which uses RDSEED where the
-     * CPU has it, otherwise RDRAND, otherwise the SecureRandom fallback. Where it is set it should
-     * hold one of RDRAND, RDSEED, AUTO or NONE; any other value is replaced with AUTO, and a
-     * warning naming the property is logged.
+     * property is not set at all the value is {@link RandSource#AUTO}, which uses SEED where the
+     * CPU has it, otherwise RAND, otherwise the SecureRandom fallback. Where it is set it must
+     * hold one of SEED, RAND, RDSEED, RDRAND, AUTO or NONE; any other value is rejected, here and
+     * by the native entropy source, with an IllegalArgumentException naming the property.
      * </p>
      * <p>
-     * RDRAND and RDSEED force the instruction: on a CPU that does not have the forced one, and
-     * with the native layer otherwise on, the entropy source throws rather than quietly using the
-     * other instruction. NONE turns the native entropy source off and selects the SecureRandom
-     * fallback.
+     * SEED and RAND force the instruction, see {@link RandSource} for the instruction each one
+     * maps to: on a CPU that does not have the forced one, and with the native layer otherwise on,
+     * the entropy source throws rather than quietly using the other instruction. RDSEED and RDRAND
+     * do the same by the Intel name. NONE turns the native entropy source off and selects the
+     * SecureRandom fallback.
      * </p>
      * <p>
      * A default method, not an abstract one: the settings it reports are per-JVM rather than per
@@ -92,13 +123,31 @@ public interface NativeServices
     }
 
     /**
-     * Return the maximum number of times a hardware RNG instruction (RDSEED/RDRAND) is retried
-     * before a failure is declared. A return of 0 means the instruction is retried indefinitely.
+     * Return the name of the hardware instruction the native entropy source uses on this machine
+     * for the selection reported by {@link #getNativeRandSource()}: RDSEED or RDRAND on Intel,
+     * RNDRRS or RNDR on ARM. This is the instruction a setting of SEED, RAND or AUTO resolves to.
+     * <p>
+     * A default method, for the same reason as {@link #getNativeRandSource()}.
+     * </p>
+     *
+     * @return the instruction name, or null where the native entropy source is not in use: the
+     * selection is NONE, or the native layer is off, or the CPU has neither instruction.
+     * @throws IllegalArgumentException where either native entropy property holds a bad value.
+     * @throws IllegalStateException    where a forced instruction is absent with the native layer on.
+     */
+    default String getNativeRandInstruction()
+    {
+        return DefaultNativeServices.nativeRandInstruction();
+    }
+
+    /**
+     * Return the maximum number of times a hardware RNG instruction is retried before a failure
+     * is declared. A return of 0 means the instruction is retried indefinitely.
      * <p>
      * The value comes from the system/security property org.bouncycastle.native.rand.max_retries.
      * Where that property is not set at all the value is the shipped default. Where it is set it
-     * should hold an integer of 0 or greater; any other value is replaced with the shipped
-     * default, and a warning naming the property is logged.
+     * must hold an integer of 0 or greater; any other value is rejected, here and by the native
+     * entropy source, with an IllegalArgumentException naming the property.
      * </p>
      * <p>
      * A default method, for the same reason as {@link #getNativeRandSource()}.

@@ -50,21 +50,24 @@ public class SHAKENativeDigest
 
     public SHAKENativeDigest(SHAKENativeDigest src)
     {
-        this(CryptoServicePurpose.ANY);
+        this(src.bitLen, src.purpose);
         byte[] state = src.getEncodedState();
-        restoreFullState(nativeRef.getReference(), state, 0);
+        loadState(state, 0);
     }
 
     public SHAKENativeDigest(byte[] encoded, CryptoServicePurpose purpose)
     {
         this(purpose);
-        restoreFullState(nativeRef.getReference(), encoded, 0);
+        // as KeccakDigest: a state saved for one purpose is not loaded for another
+        NativeDigestStates.checkKeccakPurpose(encoded, 0, purpose);
+        loadState(encoded, 0);
     }
 
     public SHAKENativeDigest(byte[] encoded)
     {
-        this();
-        restoreFullState(nativeRef.getReference(), encoded, 0);
+        // the purpose the state was saved with, as KeccakDigest takes it
+        this(NativeDigestStates.keccakPurpose(encoded, 0));
+        loadState(encoded, 0);
     }
 
 
@@ -72,7 +75,7 @@ public class SHAKENativeDigest
     {
         try
         {
-            restoreFullState(nativeRef.getReference(), state, offset);
+            loadState(state, offset);
             return this;
         }
         finally
@@ -84,6 +87,28 @@ public class SHAKENativeDigest
     //
     // ----------------------- End Testing only methods.
     //
+
+    /**
+     * Load an encoded state. The purpose code is checked here, as the native code does not look at
+     * it, and everything else is checked by the native decoder, which leaves the digest as it was
+     * if it refuses the state.
+     *
+     * @throws IllegalArgumentException where the state is not a valid one for this digest.
+     */
+    private void loadState(byte[] encoded, int offset)
+    {
+        try
+        {
+            NativeDigestStates.keccakPurpose(encoded, offset);
+            restoreFullState(nativeRef.getReference(), encoded, offset);
+            // the state carries its strength, and the native context has taken it
+            bitLen = NativeDigestStates.keccakBitLength(encoded, offset);
+        }
+        finally
+        {
+            Reference.reachabilityFence(this);
+        }
+    }
 
     @Override
     public String getAlgorithmName()
@@ -223,7 +248,11 @@ public class SHAKENativeDigest
         try
         {
             SHAKENativeDigest dig = (SHAKENativeDigest) other;
-            restoreFullState(nativeRef.getReference(), dig.getEncodedState(), 0);
+            if (this.purpose != dig.purpose)
+            {
+                throw new IllegalArgumentException("attempt to copy digest of different purpose");
+            }
+            loadState(dig.getEncodedState(), 0);
         }
         finally
         {
@@ -239,7 +268,7 @@ public class SHAKENativeDigest
             int l = encodeFullState(nativeRef.getReference(), null, 0);
             byte[] state = new byte[l];
             encodeFullState(nativeRef.getReference(), state, 0);
-            return state;
+            return NativeDigestStates.withKeccakPurpose(state, purpose);
         }
         finally
         {
@@ -252,7 +281,7 @@ public class SHAKENativeDigest
     {
         try
         {
-            restoreFullState(nativeRef.getReference(), encoded, offset);
+            loadState(encoded, offset);
         }
         finally
         {

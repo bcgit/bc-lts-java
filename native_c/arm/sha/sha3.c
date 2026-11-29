@@ -7,6 +7,7 @@
 #include "sha3.h"
 #include <stdbool.h>
 #include "../keccak/keccak.h"
+#include "../../encoding/digest_state.h"
 
 
 static const uint64_t K[] = {
@@ -164,37 +165,56 @@ uint32_t sha3_getByteLen(sha3_ctx *ctx) {
     return (uint32_t)ctx->rate_bytes;
 }
 
-bool sha3_restoreFullState(sha3_ctx *ctx, const uint8_t *oldState) {
-    sha3_ctx newState;
-    memcpy(&newState, oldState, sizeof(sha3_ctx));
+bool sha3_restoreFullState(sha3_ctx *ctx, const uint8_t *encoded, size_t len) {
+    ds_keccak_state st;
 
-    if (newState.ident != SHA3_MAGIC) {
+    // Everything is checked before the context is touched.
+    if (!ds_keccak_decode(encoded, len, false, &st)) {
         return false;
     }
 
-    switch (newState.bitLen) {
-        case 224:
-        case 256:
-        case 384:
-        case 512:
-            break;
-        default:
-            return false;
+    // The state carries its own strength, as the java digest's does: loading it
+    // makes this context that strength.
+    ctx->bitLen = st.bit_len;
+    ctx->rate_bytes = st.rate_bytes;
+
+    for (int t = 0; t < STATE_LEN; t++) {
+        ctx->state[t] = vsetq_lane_u64(st.lanes[t], vdupq_n_u64(0), 0);
     }
 
-    // Recalculate these
-    newState.rate_bytes = (1600 - ((uint32_t) newState.bitLen << 1))>>3;
+    // st.queued is less than rate_bytes, which is no more than the buffer.
+    memzero(ctx->buf, BUF_SIZE_SHA3);
+    memcpy(ctx->buf, st.queue, st.queued);
+    ctx->buf_u8_index = st.queued;
+    ctx->squeezing = false;
 
-    if (newState.buf_u8_index >= newState.rate_bytes) {
-        return false;
-    }
-
-    *ctx = newState;
+    memzero(&st, sizeof(st));
 
     return true;
 }
 
+size_t sha3_encodedStateSize(const sha3_ctx *ctx) {
+    return DS_KECCAK_LEN;
+}
+
 size_t sha3_encodeFullState(const sha3_ctx *ctx, uint8_t *output) {
-    memcpy(output, ctx, sizeof(sha3_ctx));
-    return sizeof(sha3_ctx);
+    ds_keccak_state st;
+    memset(&st, 0, sizeof(st));
+
+    for (int t = 0; t < STATE_LEN; t++) {
+        st.lanes[t] = vgetq_lane_u64(ctx->state[t], 0);
+    }
+
+    st.bit_len = ctx->bitLen;
+    st.rate_bytes = ctx->rate_bytes;
+    // a fixed length digest squeezes inside its doFinal and is reset by it
+    st.squeezing = false;
+    st.queued = ctx->buf_u8_index;
+    memcpy(st.queue, ctx->buf, st.queued);
+
+    const size_t len = ds_keccak_encode(output, &st);
+
+    memzero(&st, sizeof(st));
+
+    return len;
 }

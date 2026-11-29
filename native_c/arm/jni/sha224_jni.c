@@ -8,6 +8,7 @@
 #include "../../jniutil/bytearraycritical.h"
 #include "../../jniutil/jni_asserts.h"
 #include "../util/util.h"
+#include "../../encoding/digest_state.h"
 
 /*
  * Class:     org_bouncycastle_crypto_digests_SHA224NativeDigest
@@ -177,13 +178,16 @@ JNIEXPORT jint JNICALL Java_org_bouncycastle_crypto_digests_SHA224NativeDigest_e
 
 
     if (array == NULL) {
-        return sizeof(sha224_ctx);
+        // the length asked for ahead of the call that takes the state
+        sha224_ctx *ctx = (sha224_ctx *) ((void *) ref);
+        bc_assert(ctx != NULL);
+        return (jint) sha224_encodedStateSize(ctx);
     }
 
     sha224_ctx *sha = (sha224_ctx *) ((void *) ref);
     bc_assert(sha != NULL);
 
-    size_t size = sizeof(sha224_ctx);
+    const size_t size = sha224_encodedStateSize(sha);
 
     java_bytearray_ctx out;
     init_bytearray_ctx(&out);
@@ -215,7 +219,7 @@ JNIEXPORT jint JNICALL Java_org_bouncycastle_crypto_digests_SHA224NativeDigest_e
     exit:
     release_bytearray_ctx(&out);
 
-    return sizeof(sha224_ctx);
+    return (jint) size;
 }
 
 /*
@@ -239,8 +243,8 @@ JNIEXPORT void JNICALL Java_org_bouncycastle_crypto_digests_SHA224NativeDigest_r
 
     size_t remaining;
 
-    // size of struct
-    size_t size = sizeof(sha224_ctx);
+    // the shortest encoding there is, the decoder checks the exact length
+    size_t size = DS_SHA2_32_HEADER + 1;
 
 
     if (!bytearray_not_null(&input, "input was null", env)) {
@@ -260,7 +264,7 @@ JNIEXPORT void JNICALL Java_org_bouncycastle_crypto_digests_SHA224NativeDigest_r
     }
 
 
-    if (!sha224_restoreFullState(sha, input.bytearray + offset)) {
+    if (!sha224_restoreFullState(sha, input.bytearray + offset, remaining)) {
         throw_java_illegal_argument(env, "invalid sha224 encoded state");
     }
 

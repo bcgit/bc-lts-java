@@ -22,6 +22,24 @@ Date: 2026, TBD.
 
 ### 2.1.2 Defects Fixed
 
+**Native digests - encoded state.**
+
+- The encoded state of the native SHA-384, SHA-512, SHA-3 and SHAKE digests could hold up to a
+  block of input the digest had already absorbed, left behind in the block buffer, where the
+  state of a digest should hold only the chaining value and the input still waiting. Nothing but
+  the waiting input is written now.
+- A native SHA-3 or SHAKE digest made by `copy()`, or from an encoded state, of a strength other
+  than the default reported the default's name from `getAlgorithmName()` - `SHA3-256` for a copy
+  of SHA3-512, `SHAKE128` for a copy of SHAKE256 - and its security strength to the
+  `CryptoServicesRegistrar` constraints, though it produced the right digest. The copy also lost
+  the `CryptoServicePurpose` of the original, for all the native digests. Both now follow the
+  digest copied.
+- Loading an encoded state into a native digest now checks every field before the digest is
+  changed: the length of the state, the counts of buffered bytes against the byte count, the
+  Keccak strength and rate against each other, the squeezing flag, and for a squeezing SHAKE
+  state the output block against the state it came from. A state that fails is refused with an
+  `IllegalArgumentException` and leaves the digest as it was.
+
 **Lightweight API - conformance.**
 
 - ML-KEM matrix generation (FIPS 203 Algorithm 7, SampleNTT) squeezed two SHAKE128 blocks for each
@@ -456,6 +474,26 @@ Date: 2026, TBD.
 
 ### 2.1.3 Additional Features and Functionality
 
+- The native SHA-224, SHA-256, SHA-384, SHA-512, SHA-3 and SHAKE digests now write their encoded
+  state (`getEncodedState()`) in the encoding of the java digests they stand in for, field by
+  field, where they used to copy the native context out as it lay in memory. A state saved by
+  the java digest loads in the native one and the other way about, and so does a state saved on
+  Intel and loaded on ARM, so `SHA256Digest.newInstance(byte[])` and its counterparts no longer
+  depend on whether the native library is in use; the state carries its `CryptoServicePurpose`,
+  as the java one does, and a SHAKE state saved part way through its output resumes from where
+  it was. A native state saved by an earlier release was only ever readable by the same build on
+  the same CPU family, and is not read by this one.
+- The native entropy source is now available on ARM, from the `RNDRRS` and `RNDR` instructions
+  of CPUs with FEAT_RNG (ARMv8.5, for example Neoverse V1 / V2), with the same retry bound,
+  checks and failure behaviour as `RDSEED` and `RDRAND` on Intel. On such a CPU the `neon-le`
+  library reports the `NRBG` and `DRBG` features and the default entropy source provider seeds
+  from `RNDRRS`, where before it used the SecureRandom fallback. A CPU without FEAT_RNG is
+  unaffected.
+- `org.bouncycastle.native.rand` takes two new values, `SEED` and `RAND`, which select the
+  instruction of the machine: `RDSEED` / `RDRAND` on Intel and `RNDRRS` / `RNDR` on ARM. The
+  Intel names `RDSEED` and `RDRAND` are still accepted, as the same selection on Intel, and are
+  refused on ARM. `NativeServices.getNativeRandInstruction()` returns the instruction in use, and
+  `DumpInfo` prints it alongside the setting, for example `SEED (RNDRRS)`. See README.md.
 - `PGPEncryptedDataList.extractSessionKeyEncryptedData(boolean)` has been added; see above.
 - The `org.bouncycastle.pkcs12.pbkdf2_it_count` property (`Properties.PKCS12_PBKDF2_IT_COUNT`)
   sets the PBKDF2 iteration count for a PBMAC1-protected PKCS#12 file's MAC, default 65,536.

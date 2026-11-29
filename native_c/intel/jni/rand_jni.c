@@ -22,7 +22,7 @@
 //
 // Intel's "Digital Random Number Generator" software guide recommends a
 // baseline of 10 retries for RDRAND and 100 for RDSEED. The java default of
-// 1000 covers the slower RDSEED case with a wide margin. The margin is over
+// 1500 covers the slower RDSEED case with a wide margin. The margin is over
 // the recommendation rather than over any measured failure: RDSEED declines
 // routinely, and the cost of a retry is a pause instruction.
 //
@@ -157,7 +157,7 @@ JNIEXPORT void JNICALL Java_org_bouncycastle_crypto_NativeEntropySource_seedBuff
     // untouched.
     //
     if (maxRetries < 0) {
-        throw_java_illegal_argument(env, "maxRetries cannot be negative");
+        throw_java_illegal_argument(env, "maxRetries must be >= 0");
         goto exit;
     }
 

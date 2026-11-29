@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "sha256.h"
+#include "../../encoding/digest_state.h"
 
 void hashBlock256(sha256_ctx *ctx, uint8_t *block);
 
@@ -159,28 +160,61 @@ uint32_t sha256_getByteLen(sha256_ctx *ctx) {
     return BUF_SIZE_SHA256;
 }
 
-bool sha256_restoreFullState(sha256_ctx *ctx, const uint8_t *oldState) {
+bool sha256_restoreFullState(sha256_ctx *ctx, const uint8_t *encoded, size_t len) {
 
-    sha256_ctx newState;
-    memcpy(&newState, oldState, sizeof(sha256_ctx));
+    uint8_t buf[DS_SHA2_32_BLOCK];
+    size_t buf_index;
+    uint64_t byteCount;
+    uint32_t h[8];
 
-    if (newState.ident != SHA256_MAGIC) {
+    // Everything is checked before the context is touched.
+    if (!ds_sha2_32_decode(encoded, len, buf, &buf_index, &byteCount, h)) {
         return false;
     }
 
-    if (newState.buf_index >= BUF_SIZE_SHA256) {
-        return false;
-    }
+    memcpy(ctx->buf, buf, BUF_SIZE_SHA256);
+    ctx->buf_index = buf_index;
+    ctx->byteCount = byteCount;
+    memcpy(ctx->state, h, sizeof(h));
 
-    *ctx = newState;
+    // and into the ABEF / CDGH working registers, as sha256_reset does.
+    __m128i tmp = _mm_loadu_si128((const __m128i *) &ctx->state[0]);
+    ctx->s1 = _mm_loadu_si128((const __m128i *) &ctx->state[4]);
+
+    tmp = _mm_shuffle_epi32(tmp, 0xB1);            /* CDAB */
+    ctx->s1 = _mm_shuffle_epi32(ctx->s1, 0x1B);    /* EFGH */
+    ctx->s0 = _mm_alignr_epi8(tmp, ctx->s1, 8);    /* ABEF */
+    ctx->s1 = _mm_blend_epi16(ctx->s1, tmp, 0xF0); /* CDGH */
+
+    memzero(buf, sizeof(buf));
+    memzero(h, sizeof(h));
 
     return true;
 }
 
+size_t sha256_encodedStateSize(const sha256_ctx *ctx) {
+    return ds_sha2_32_len(ctx->buf_index);
+}
+
 size_t sha256_encodeFullState(const sha256_ctx *ctx, uint8_t *output) {
-    memcpy(output, ctx, sizeof(sha256_ctx));
-    memzero(output + offsetof(sha256_ctx, buf) + ctx->buf_index, BUF_SIZE_SHA256 - ctx->buf_index);
-    return sizeof(sha256_ctx);
+    //
+    // The working registers hold the chaining value as ABEF / CDGH, put it back
+    // in order, as sha256_digest does.
+    //
+    __m128i tmp = _mm_shuffle_epi32(ctx->s0, 0x1B);  /* FEBA */
+    __m128i s1 = _mm_shuffle_epi32(ctx->s1, 0xB1);   /* DCHG */
+    __m128i s0 = _mm_blend_epi16(tmp, s1, 0xF0);     /* DCBA */
+    s1 = _mm_alignr_epi8(s1, tmp, 8);                /* HGFE */
+
+    uint32_t h[8];
+    _mm_storeu_si128((__m128i *) &h[0], s0);
+    _mm_storeu_si128((__m128i *) &h[4], s1);
+
+    const size_t len = ds_sha2_32_encode(output, ctx->buf, ctx->buf_index, ctx->byteCount, h);
+
+    memzero(h, sizeof(h));
+
+    return len;
 }
 
 

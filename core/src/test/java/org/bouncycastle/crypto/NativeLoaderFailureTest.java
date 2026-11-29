@@ -32,30 +32,162 @@ public class NativeLoaderFailureTest
 {
     private static final String OK = "CHILD-OK";
 
+    private static final String BAD_RAND = "java.lang.IllegalArgumentException: "
+        + "org.bouncycastle.native.rand must be one of SEED, RAND, RDSEED, RDRAND, AUTO or NONE: ";
+    private static final String BAD_RETRIES = "java.lang.IllegalArgumentException: "
+        + "org.bouncycastle.native.rand.max_retries must be an integer of 0 or greater: ";
+
     /**
      * A malformed org.bouncycastle.native.rand used to fail class initialisation, which left
-     * CryptoServicesRegistrar unusable for the life of the JVM.
+     * CryptoServicesRegistrar unusable for the life of the JVM. It must leave the library
+     * usable, and it must not be replaced with a default: the settings getters and the request
+     * for the native entropy source refuse it, naming the property, on every call.
      */
-    public void testBadRandSourceFallsBack()
+    public void testBadRandSourceRefused()
         throws Exception
     {
-        Result r = runChild(null, "-Dorg.bouncycastle.native.rand=BOGUS");
-        r.assertOk();
-        r.assertOutputContains("org.bouncycastle.native.rand");
-        r.assertOutputContains("RAND=AUTO");
+        // RNDR and RNDRRS are the ARM instructions, not settings: SEED and RAND select them
+        String[] values = {"BOGUS", "rdseed", " RDSEED", "RDSEED ", "seed", " SEED", "SEED ", "RNDR", "RNDRRS", ""};
+        for (int i = 0; i != values.length; i++)
+        {
+            assertSettingRefused("-Dorg.bouncycastle.native.rand=" + values[i], BAD_RAND + values[i]);
+        }
     }
 
-    public void testBadRandRetriesFallsBack()
+    public void testBadRandRetriesRefused()
         throws Exception
     {
-        Result r = runChild(null, "-Dorg.bouncycastle.native.rand.max_retries=many");
-        r.assertOk();
-        r.assertOutputContains("org.bouncycastle.native.rand.max_retries");
-        r.assertOutputContains("RETRIES=1000");
+        assertSettingRefused("-Dorg.bouncycastle.native.rand.max_retries=many", BAD_RETRIES);
+        assertSettingRefused("-Dorg.bouncycastle.native.rand.max_retries=-1", BAD_RETRIES + "-1");
+        assertSettingRefused("-Dorg.bouncycastle.native.rand.max_retries=" + Integer.MIN_VALUE,
+            BAD_RETRIES + Integer.MIN_VALUE);
+        assertSettingRefused("-Dorg.bouncycastle.native.rand.max_retries=2147483648", BAD_RETRIES);
+        assertSettingRefused("-Dorg.bouncycastle.native.rand.max_retries= 5", BAD_RETRIES);
+    }
 
-        r = runChild(null, "-Dorg.bouncycastle.native.rand.max_retries=-1");
+    /**
+     * The values either side of the reject cases above are accepted, and reported as given.
+     */
+    public void testGoodRandSettingsAccepted()
+        throws Exception
+    {
+        String[] sources = {"AUTO", "NONE"};
+        for (int i = 0; i != sources.length; i++)
+        {
+            Result r = runChild(null, "-Dorg.bouncycastle.native.rand=" + sources[i]);
+            r.assertOk();
+            r.assertOutputContains("RAND=" + sources[i]);
+            r.assertOutputContains("ENTROPY1=OK");
+            r.assertOutputContains("ENTROPY2=OK");
+        }
+
+        String[] retries = {"0", "1500", "2147483647"};
+        for (int i = 0; i != retries.length; i++)
+        {
+            Result r = runChild(null, "-Dorg.bouncycastle.native.rand.max_retries=" + retries[i]);
+            r.assertOk();
+            r.assertOutputContains("RETRIES=" + retries[i]);
+            r.assertOutputContains("ENTROPY1=OK");
+        }
+
+        Result r = runChild(null);
         r.assertOk();
-        r.assertOutputContains("RETRIES=1000");
+        r.assertOutputContains("RAND=AUTO");
+        r.assertOutputContains("RETRIES=1500");
+        r.assertOutputContains("ENTROPY1=OK");
+    }
+
+    /**
+     * SEED and RAND select the instruction of the machine, and the instruction reported alongside
+     * is the one for this architecture: RDSEED / RDRAND on Intel, RNDRRS / RNDR on ARM. The Intel
+     * names select the same on Intel, and on ARM are refused by name when the entropy source is
+     * asked for, rather than quietly mapped to the ARM instruction.
+     */
+    public void testPlatformRandSettings()
+        throws Exception
+    {
+        NativeLoader.loadDriver();
+
+        boolean arm = NativeEntropySource.isARM();
+        boolean hasSeed = CryptoServicesRegistrar.hasEnabledService(NativeServices.NRBG);
+        boolean hasRand = CryptoServicesRegistrar.hasEnabledService(NativeServices.DRBG);
+
+        if (hasSeed)
+        {
+            assertInstruction("SEED", arm ? "RNDRRS" : "RDSEED");
+        }
+        if (hasRand)
+        {
+            assertInstruction("RAND", arm ? "RNDR" : "RDRAND");
+        }
+
+        if (!arm)
+        {
+            if (hasSeed)
+            {
+                assertInstruction("RDSEED", "RDSEED");
+            }
+            if (hasRand)
+            {
+                assertInstruction("RDRAND", "RDRAND");
+            }
+        }
+        else if (NativeLoader.isNativeAvailable())
+        {
+            String[] names = {"RDSEED", "RDRAND"};
+            for (int i = 0; i != names.length; i++)
+            {
+                String message = "java.lang.IllegalStateException: " + names[i] + " selected but not supported by this CPU";
+
+                Result r = runChild(null, "-Dorg.bouncycastle.native.rand=" + names[i]);
+                r.assertOk();
+                // the setting itself is a good one, and is reported as given
+                r.assertOutputContains("RAND=" + names[i]);
+                r.assertOutputContains("INSTRUCTION=FAIL " + message);
+                r.assertOutputContains("ENTROPY1=FAIL " + message);
+                r.assertOutputContains("ENTROPY2=FAIL " + message);
+            }
+        }
+
+        // NONE has no instruction, on any machine
+        Result r = runChild(null, "-Dorg.bouncycastle.native.rand=NONE");
+        r.assertOk();
+        r.assertOutputContains("INSTRUCTION=null");
+    }
+
+    private void assertInstruction(String setting, String instruction)
+        throws Exception
+    {
+        Result r = runChild(null, "-Dorg.bouncycastle.native.rand=" + setting);
+        r.assertOk();
+        r.assertOutputContains("RAND=" + setting);
+        r.assertOutputContains("INSTRUCTION=" + instruction);
+        r.assertOutputContains("ENTROPY1=OK");
+        r.assertOutputContains("ENTROPY2=OK");
+    }
+
+    /**
+     * A bad value is refused on the host's own variant and with the native layer forced off: a
+     * mistyped value must not pass on one machine and fail on another.
+     */
+    private void assertSettingRefused(String setting, String message)
+        throws Exception
+    {
+        String[] variants = {null, "-Dorg.bouncycastle.native.cpu_variant=java"};
+        for (int i = 0; i != variants.length; i++)
+        {
+            Result r = (variants[i] == null) ? runChild(null, setting) : runChild(null, setting, variants[i]);
+
+            // the library loads, and AES and the default SecureRandom still work
+            r.assertOk();
+            // the warning logged when the value was read
+            r.assertOutputContains("the native entropy source will refuse to start");
+            r.assertOutputContains("RAND=FAIL " + message);
+            r.assertOutputContains("RETRIES=FAIL " + message);
+            // refused on the first request and on the second: the recorded error is not used up
+            r.assertOutputContains("ENTROPY1=FAIL " + message);
+            r.assertOutputContains("ENTROPY2=FAIL " + message);
+        }
     }
 
     /**
@@ -211,8 +343,42 @@ public class NativeLoaderFailureTest
             NativeServices services = CryptoServicesRegistrar.getNativeServices();
             System.out.println("STATUS=" + services.getStatusMessage());
             System.out.println("VARIANT=" + services.getVariant());
-            System.out.println("RAND=" + services.getNativeRandSource());
-            System.out.println("RETRIES=" + services.getMaxRNGRetries());
+            try
+            {
+                System.out.println("RAND=" + services.getNativeRandSource());
+            }
+            catch (RuntimeException e)
+            {
+                System.out.println("RAND=FAIL " + e);
+            }
+            try
+            {
+                System.out.println("INSTRUCTION=" + services.getNativeRandInstruction());
+            }
+            catch (RuntimeException e)
+            {
+                System.out.println("INSTRUCTION=FAIL " + e);
+            }
+            try
+            {
+                System.out.println("RETRIES=" + services.getMaxRNGRetries());
+            }
+            catch (RuntimeException e)
+            {
+                System.out.println("RETRIES=FAIL " + e);
+            }
+            for (int round = 1; round <= 2; round++)
+            {
+                try
+                {
+                    byte[] seed = CryptoServicesRegistrar.getDefaultEntropySourceProvider().get(256).getEntropy();
+                    System.out.println("ENTROPY" + round + "=OK " + seed.length);
+                }
+                catch (RuntimeException e)
+                {
+                    System.out.println("ENTROPY" + round + "=FAIL " + e);
+                }
+            }
 
             if (Boolean.getBoolean(LIST_TMP))
             {

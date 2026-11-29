@@ -44,6 +44,8 @@ public class SICBlockCipher
     private boolean         overflow;
     // scratch for populateDelta in the range checks
     private byte[]          delta;
+    // scratch for the counter while checkCanProcess looks ahead
+    private byte[]          lookAhead;
 
     /**
      * Return a new SIC/CTR mode cipher based on the passed in base cipher
@@ -77,6 +79,7 @@ public class SICBlockCipher
         this.counter = new byte[blockSize];
         this.counterOut = new byte[blockSize];
         this.delta = new byte[blockSize];
+        this.lookAhead = new byte[blockSize];
         this.byteCount = 0;
     }
 
@@ -173,6 +176,9 @@ public class SICBlockCipher
             throw new OutputLengthException("output buffer too short");
         }
 
+        // a call that would cross the end of the counter space is refused before any output is written
+        checkCanProcess(len);
+
         // output overlapping the input from ahead of it would overwrite input not yet read, so the input is first moved to where the output goes
         if (in == out && inOff < outOff && outOff - inOff < len)
         {
@@ -249,6 +255,37 @@ public class SICBlockCipher
                 overflow = true;
                 throw new IllegalStateException("Counter in CTR/SIC mode out of range.");
             }
+        }
+    }
+
+    /**
+     * Refuse a call for len bytes when the last of them is past the end of the counter space. The
+     * counter is moved to the block of that last byte, checked there, and put back, so the engine is
+     * left as it was whether the call is refused or not.
+     */
+    private void checkCanProcess(int len)
+    {
+        if (len <= 0)
+        {
+            return;
+        }
+
+        System.arraycopy(counter, 0, lookAhead, 0, counter.length);
+        int savedByteCount = byteCount;
+        long savedUsed = used;
+        boolean savedOverflow = overflow;
+
+        try
+        {
+            adjustCounter(len - 1);
+            checkCounter();
+        }
+        finally
+        {
+            System.arraycopy(lookAhead, 0, counter, 0, counter.length);
+            byteCount = savedByteCount;
+            used = savedUsed;
+            overflow = savedOverflow;
         }
     }
 

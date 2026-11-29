@@ -56,6 +56,7 @@ public class AllIntegrationTests
         suite.addTestSuite(SHA384NativeDigestTests.class);
         suite.addTestSuite(SHA3NativeDigestTests.class);
         suite.addTestSuite(SHAKENativeDigestTests.class);
+        suite.addTestSuite(NativeDigestStateEncodingTest.class);
 
         // NativeEntropyLimitTest is deliberately absent: it draws hard on RDSEED/RDRAND, which is
         // one shared hardware source for the whole machine, so it runs alone under the

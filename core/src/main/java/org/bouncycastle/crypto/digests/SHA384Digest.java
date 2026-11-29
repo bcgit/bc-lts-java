@@ -63,11 +63,7 @@ public class SHA384Digest
     {
         if (CryptoServicesRegistrar.hasEnabledService(NativeServices.SHA384))
         {
-            SHA384NativeDigest sha384 = new SHA384NativeDigest();
-
-            sha384.restoreFullState(encoded, offset);
-
-            return sha384;
+            return new SHA384NativeDigest(encoded, offset);
         }
 
         return new SHA384Digest(encoded);

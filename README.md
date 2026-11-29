@@ -172,7 +172,7 @@ Table of variants:
 | avx          | x86_64 | avx sha aes pclmul rdrnd -rdseed lzcnt                  | testAVX     |
 | vaes         | x86_64 | avx sha aes pclmul rdrnd rdseed lzcnt vaes avx2         | testVAES    |
 | vaesf        | x86_64 | avx sha aes pclmul rdrnd rdseed lzcnt vaes avx2 avx512f | testVAESF   |
-| neon-le      | ARM64  | aes sha256 sha512 sha3 neon                             | testNEON_LE |
+| neon-le      | ARM64  | aes sha256 sha512 sha3 neon, rng where present          | testNEON_LE |
 
 NB: For the moment only Little Endian ARM is supported. 
 
@@ -247,8 +247,37 @@ a segfault.
 | org.bouncycastle.native.cpu_variant     | avx, vaes, vaesf or neon-le | Specify a variant to use  see "Selecting a specific variant" for warnings.                           |
 | org.bouncycastle.packet_cipher_enabled  | true or false               | False by default, enable or disable use of packet ciphers where appropriate.                         |
 | org.bouncycastle.native.cleanup_delay   | 1000ms / 1                  | Delays freeing of native allocations by the given time in milliseconds or seconds, the default is 0. |
-| org.bouncycastle.native.rand.max_retries | integer 0 or greater        | Bounds each 64 bit RDRAND / RDSEED read, the default is 1000. A value of 0 means retry without limit.  |
-| org.bouncycastle.native.rand            | RDRAND, RDSEED, AUTO or NONE | Selects the hardware entropy instruction, the default is AUTO (RDSEED where the CPU has it, otherwise RDRAND). RDRAND and RDSEED force the instruction and fail on a CPU without it, NONE turns the native entropy source off. |
+| org.bouncycastle.native.rand.max_retries | integer 0 or greater        | Bounds each 64 bit read of the hardware entropy instruction, the default is 1500 on Intel and ARM alike. A value of 0 means retry without limit. Any other value is refused when the native entropy source is requested.  |
+| org.bouncycastle.native.rand            | SEED, RAND, AUTO or NONE    | Selects the hardware entropy instruction, see "Hardware entropy instructions" below. The default is AUTO (SEED where the CPU has it, otherwise RAND). SEED and RAND force the instruction and fail on a CPU without it, NONE turns the native entropy source off. Any other value is refused when the native entropy source is requested. |
+
+#### Hardware entropy instructions
+
+`org.bouncycastle.native.rand` names the kind of instruction rather than the instruction, so the
+same setting works on both families. Each setting maps to the instruction of the machine it is
+running on:
+
+| Setting | Intel (x86_64) | ARM (aarch64 with FEAT_RNG) | Native feature | What is read                                    |
+|---------|----------------|-----------------------------|----------------|-------------------------------------------------|
+| SEED    | RDSEED         | RNDRRS                      | NRBG           | Intel: the CPU's entropy source. ARM: the CPU's DRBG, reseeded from its true random source for that read. |
+| RAND    | RDRAND         | RNDR                        | DRBG           | The CPU's DRBG.                                 |
+
+On ARM both instructions come with the one CPU feature, FEAT_RNG (ARMv8.5, reported by Linux as
+`rng` in `/proc/cpuinfo`), so a CPU has both or neither. On a CPU without it, for example Neoverse
+N1, `DRBG` and `NRBG` are absent from the native features and AUTO uses the SecureRandom fallback.
+
+The Intel instruction names `RDSEED` and `RDRAND` are also accepted as settings. On Intel they
+are the same as `SEED` and `RAND`. On ARM they name an instruction the CPU does not have, and are
+refused as such rather than mapped to the ARM instruction. The ARM instruction names are not
+settings.
+
+`DumpInfo` prints the setting with the instruction it maps to on that machine alongside:
+
+```
+Native Rand Source: SEED (RDSEED)      on Intel
+Native Rand Source: SEED (RNDRRS)      on ARM
+Native Rand Source: AUTO (RNDRRS)      the default, on ARM
+Native Rand Max Retries: 1500
+```
 
 
 ### Disposal Daemon / Freeing native allocations

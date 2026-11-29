@@ -237,9 +237,7 @@ void ctr_generate_partial_block(ctr_ctx *pCtr) {
 //    pCtr->partialBlock = _mm_aesenclast_si128(c, pCtr->roundKeys[r]);
 }
 
-bool ctr_skip(ctr_ctx *pCtrIn, int64_t numberOfBytes) {
-    ctr_ctx work = *pCtrIn;
-    ctr_ctx *pCtr = &work;
+static bool ctr_skip_on_copy(ctr_ctx *pCtr, int64_t numberOfBytes) {
 
     uint64_t delta = (numberOfBytes < 0)
                      ? -(uint64_t) numberOfBytes
@@ -297,8 +295,19 @@ bool ctr_skip(ctr_ctx *pCtrIn, int64_t numberOfBytes) {
 
     ctr_generate_partial_block(pCtr);
 
-    *pCtrIn = work;
     return true;
+}
+
+bool ctr_skip(ctr_ctx *pCtrIn, int64_t numberOfBytes) {
+    // the move is made on a copy, so a refused move leaves the context as it was. The copy holds the
+    // round keys and a keystream block, so it is cleared on every way out.
+    ctr_ctx work = *pCtrIn;
+    const bool moved = ctr_skip_on_copy(&work, numberOfBytes);
+    if (moved) {
+        *pCtrIn = work;
+    }
+    memzero(&work, sizeof(ctr_ctx));
+    return moved;
 }
 
 
@@ -342,4 +351,25 @@ bool ctr_process_byte(ctr_ctx *pCtx, unsigned char *io) {
 
 bool ctr_check(ctr_ctx *ctr) {
     return !ctr->ctrAtEnd;
+}
+
+/**
+ * True when len more bytes fit before the end of the counter space. ctr_process_bytes asks first, so a
+ * call that would cross the end is refused before any output is written and before the counter moves.
+ */
+bool ctr_can_process(const ctr_ctx *pCtr, size_t len) {
+    if (len == 0) {
+        return true;
+    }
+    if (pCtr->ctrAtEnd) {
+        return false;
+    }
+    const uint64_t blockIndex = (pCtr->ctr - pCtr->initialCTR) & pCtr->ctrMask;
+    const uint64_t blocksAfter = pCtr->ctrMask - blockIndex;
+    if (blocksAfter >= ((uint64_t) 1 << 58)) {
+        // more than a size_t of bytes is left, and the byte count below would not fit 64 bits
+        return true;
+    }
+    const uint64_t bytesLeft = (blocksAfter + 1) * CTR_BLOCK_SIZE - pCtr->buf_pos;
+    return (uint64_t) len <= bytesLeft;
 }

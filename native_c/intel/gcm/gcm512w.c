@@ -425,8 +425,8 @@ gcm_err *process_buffer_enc(gcm_ctx *ctx,
 
     *read = *written = 0;
 
-    if (ctx->encryption && ctx->bufBlockIndex == 0 && inlen > SIXTEEN_BLOCKS && outputLen > SIXTEEN_BLOCKS) {
-        // Special case when nothing is buffered, and we have more than 16 blocks to process, and we are doing
+    if (ctx->encryption && ctx->bufBlockIndex == 0 && inlen >= SIXTEEN_BLOCKS && outputLen >= SIXTEEN_BLOCKS) {
+        // Special case when nothing is buffered, and we have 16 or more blocks to process, and we are doing
         // encryption.
 
         // The hash is calculated on the cipher text so if we are going to interleave reduction and encryption

@@ -71,11 +71,7 @@ public class SHA224Digest
     {
         if (CryptoServicesRegistrar.hasEnabledService(NativeServices.SHA224))
         {
-            SHA224NativeDigest sha224 = new SHA224NativeDigest();
-
-            sha224.restoreFullState(encoded, offset);
-
-            return sha224;
+            return new SHA224NativeDigest(encoded, offset);
         }
 
         return new SHA224Digest(encoded);

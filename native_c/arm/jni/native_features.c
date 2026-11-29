@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include "org_bouncycastle_crypto_NativeFeatures.h"
 #include "services.h"
+#include "rng_detect.h"
 
 
 static struct cpuid_info cpu_info = {0};
@@ -42,6 +43,7 @@ void probe_system() {
         cpu_info.neon = has_feature("hw.optional.neon");
         cpu_info.arm64 = has_feature("hw.optional.arm64");
         cpu_info.le = is_le();
+        cpu_info.rng = bc_arm_has_rng();
     }
 }
 
@@ -70,6 +72,7 @@ void probe_system() {
         cpu_info.sha512 = hwcaps & HWCAP_SHA512;
         cpu_info.sha3 = hwcaps & HWCAP_SHA3;
         cpu_info.le = is_le();
+        cpu_info.rng = bc_arm_has_rng();
 
         struct utsname buffer;
         errno = 0;
@@ -204,9 +207,8 @@ JNIEXPORT jboolean JNICALL Java_org_bouncycastle_crypto_NativeFeatures_nativeGCM
  */
 __attribute__((unused)) JNIEXPORT jboolean JNICALL Java_org_bouncycastle_crypto_NativeFeatures_nativeRand
         (JNIEnv *env, jclass cl) {
-
-    return JNI_FALSE;
-
+    // RNDR, the ARM counterpart of RDRAND. See rng_detect.h.
+    return available(BC_SVC_RAND);
 }
 
 /*
@@ -216,7 +218,8 @@ __attribute__((unused)) JNIEXPORT jboolean JNICALL Java_org_bouncycastle_crypto_
  */
 __attribute__((unused)) JNIEXPORT jboolean JNICALL Java_org_bouncycastle_crypto_NativeFeatures_nativeSeed
         (JNIEnv *env, jclass cl) {
-    return JNI_FALSE;
+    // RNDRRS, the ARM counterpart of RDSEED. See rng_detect.h.
+    return available(BC_SVC_SEED);
 }
 
 /*

@@ -185,6 +185,10 @@ static inline void aes_ctr512_wide(__m512i *d0, __m512i *d1, __m512i *d2, __m512
 bool ctr_process_bytes(ctr_ctx *pCtr, unsigned char *src, size_t len, unsigned char *dest, size_t *written) {
     unsigned char *destStart = dest;
 
+    if (!ctr_can_process(pCtr, len)) {
+        return false;
+    }
+
     // Round out any buffered content.
     while (pCtr->buf_pos > 0 && pCtr->buf_pos < CTR_BLOCK_SIZE && len > 0) {
 
