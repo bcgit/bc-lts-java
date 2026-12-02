@@ -313,7 +313,7 @@ c18af6d7f1b74f8791c502082fd33569967266845dea29f6deaef55fc1622995  util/src/main/
 96b81817074c42fe38ca6583784ff0ce8c4c0e848a78567fa50635a33f74c726  util/src/main/java/org/bouncycastle/asn1/cms/Evidence.java
 daf6d8a362de909ef83476832ace11e287f0630af566d5e2794a016e1c6e11e2  util/src/main/java/org/bouncycastle/asn1/cms/SignedData.java
 a10b2ec98fe7ec4274593ed0ea81a74aaa8b411d4f3314095eb043c1830368cb  util/src/main/java/org/bouncycastle/asn1/cms/DigestedData.java
-c53d5ac62e4a5f148c6b94733d2ed94f2cb8166136572218fdb30692c2192cad  util/src/main/java/org/bouncycastle/asn1/cms/CMSAttributes.java
+5933f0d9fb978b4dbcf21ee4da60700411a65e52cbaca973129a94d9f7b4cb53  util/src/main/java/org/bouncycastle/asn1/cms/CMSAttributes.java
 9a12a7528a386725ac3f70652af4858eeaf8377dd9e001cb2b7b3bc7bcc6de46  util/src/main/java/org/bouncycastle/asn1/cms/RsaKemParameters.java
 fb9ae53a11afafbf77c3a77f7d5f1bdbac0d3e50c6fe100e361c09c1ed7fe283  util/src/main/java/org/bouncycastle/asn1/cms/OriginatorInfo.java
 536102d62b744f8a5fe366af0856a093fa907552fd9da4a94aeba938b6669d1d  util/src/main/java/org/bouncycastle/asn1/cms/KeyAgreeRecipientInfo.java

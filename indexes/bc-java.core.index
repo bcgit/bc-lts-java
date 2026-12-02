@@ -1249,7 +1249,7 @@ ea82a86c055ade92f015ae37c0302261b42ff0717a0b7ac3ad3c4548196db269  core/src/main/
 dadc405a3318eceda481c42e7dadca336bea1a823481ae5a19107c53b637146a  core/src/main/java/org/bouncycastle/asn1/pkcs/PKCS12PBEParams.java
 b9499cd94647524d235c09dcdfcc9bdc725c55c177404d781f9fae6a8326ae60  core/src/main/java/org/bouncycastle/asn1/pkcs/PBES2Parameters.java
 63f6d011a9ad878050ee6494fcb4eadf0417484be3a1b2dd9845d139b436bace  core/src/main/java/org/bouncycastle/asn1/pkcs/MacData.java
-72340459a064554a2c3f985a28233a9302dfa2c0c4716ecb0303e995866b5a94  core/src/main/java/org/bouncycastle/asn1/pkcs/PKCSObjectIdentifiers.java
+31b08f2849a5ba1218d4469bfbcfeae7fc7102d138dd872181b3298575376eeb  core/src/main/java/org/bouncycastle/asn1/pkcs/PKCSObjectIdentifiers.java
 bca20e8ac5c73ed50371a3d3f3b9fe494e1083552d24eeaa53464d894e4d7a9e  core/src/main/java/org/bouncycastle/asn1/pkcs/PBKDF2Params.java
 4d4a318650f4c3dd8e751ed81a137aebbb251ac119ee0be84b5a45ac0b9f8a4d  core/src/main/java/org/bouncycastle/asn1/pkcs/AuthenticatedSafe.java
 fa1c9eb737058f3136097298a1c89a30949b289485ba86152e342b4af09e3481  core/src/main/java/org/bouncycastle/asn1/pkcs/SignerInfo.java

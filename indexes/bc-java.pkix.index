@@ -89,7 +89,7 @@ e38405fa3d07903eb79af3171baa85a99c966cf15b44653de2d95be824a67761  pkix/src/test/
 96e0a1f0e30642e54a3453f9568ab9b4a0512244e60cc835c1d369cec15f3aa9  pkix/src/test/java/org/bouncycastle/tsp/test/CMSTimeStampedDataGeneratorTest.java
 e9a7646e01d7627caf86a6aeebe087d1f55e08a825023f418c2d0210ff6d534c  pkix/src/test/java/org/bouncycastle/cms/test/MiscDataStreamTest.java
 57aa78896359ce2d9ee52a3fcc925430eff8d83074880fdcca33e28430d22754  pkix/src/test/java/org/bouncycastle/cms/test/BcEnvelopedDataTest.java
-a3997838639a02afdce715bc6d751a41c8328a125f1915e867d3cbb4e9cb9244  pkix/src/test/java/org/bouncycastle/cms/test/NewAuthenticatedDataTest.java
+3c2ea1adc0b7d764609037e3d507d122e15fbfa28dace8b86d48f063fc0b703c  pkix/src/test/java/org/bouncycastle/cms/test/NewAuthenticatedDataTest.java
 94521c30e5ad2a3987881cb1ffe5d27d3deec0543face852f66821138063b2b3  pkix/src/test/java/org/bouncycastle/cms/test/AnnotatedKeyTest.java
 ba9d16591e195b8c58d88dc08bec85b5d199168ad7885143d56e7bb5f6d81df8  pkix/src/test/java/org/bouncycastle/cms/test/BcSignedDataTest.java
 42c1678ca645cc7334a01cead90920ee1e73aed5970b94b2abc4b941c3de1f56  pkix/src/test/java/org/bouncycastle/cms/test/NullProviderTest.java
@@ -100,7 +100,7 @@ f837a43a23f1d370ad6fa5769e9c02527b2ad1f0b76916b049eff81a383789bb  pkix/src/test/
 5dacf493eac125e318a919dd6d749b20ff029c85b98378b47caff3258b15f2fb  pkix/src/test/java/org/bouncycastle/cms/test/NewAuthenticatedDataStreamTest.java
 0274943ecd69af05e010e960d474d8f2da2a5fa42d286e0790262bb2686d1bfa  pkix/src/test/java/org/bouncycastle/cms/test/Rfc4134Test.java
 2d462c97f519d1703767c3dab5af7be6c25ce21b30211c3fab6f378969d4d36e  pkix/src/test/java/org/bouncycastle/cms/test/CMSTestSetup.java
-81a048df67a768a9ab73d64659e514b4b5566ab608ecbff4e7c3bb87fdddfe95  pkix/src/test/java/org/bouncycastle/cms/test/NewSignedDataTest.java
+e7c9b5d6d780333b20099ab5b89148e0b7335627e7a45cbdde96026464df832e  pkix/src/test/java/org/bouncycastle/cms/test/NewSignedDataTest.java
 2c0b0616577ef27be68be7e781ac8720c21d8023dd58ce31fe4a57397dce5e3e  pkix/src/test/java/org/bouncycastle/cms/test/CMSSampleMessages.java
 14098d5588a93925e072e998da73c2226fe29c456a2e5a6fbfdc250af4298b2d  pkix/src/test/java/org/bouncycastle/cms/test/ConverterTest.java
 000acb5295953c0e3c5430995a3c38ee088fd2c06b1e3cb1fad57ff63d51dca7  pkix/src/test/java/org/bouncycastle/cms/test/CMSTestUtil.java
@@ -756,7 +756,7 @@ b10c612a02ac1d24e539dda9d508fe2fd557aee91b235c125ababc6c01274d8e  pkix/src/main/
 b68213285d90303837969cf8b25cc749c3a662794ddeaae73f7818aff4ac73ac  pkix/src/main/java/org/bouncycastle/cms/AbstractKeyTransRecipient.java
 c1422c7dc940b97c4f38c1cc7fd2a935c105ebad15acc88861a4de822761d0e8  pkix/src/main/java/org/bouncycastle/cms/bc/package-info.java
 36e03ef279cfd085b9530f978e403f845f78cfa4a76fdd36e633f38f80beef8d  pkix/src/main/java/org/bouncycastle/cms/CMSAuthenticatedDataGenerator.java
-8215d2716094491024fc6229ee2597817d5576760e0748790717e28dd5b731cb  pkix/src/main/java/org/bouncycastle/cms/CMSAuthenticatedData.java
+5563225e7dc25b11b9af57f0ed53022d0d638ec2d576cefe7ecdda4106886224  pkix/src/main/java/org/bouncycastle/cms/CMSAuthenticatedData.java
 cc681500ccfa3dcb8bddeb1f2ffc644a2f42ab0b852a067948ffde6799c35030  pkix/src/main/java/org/bouncycastle/cms/CMSAuthenticatedDataParser.java
 307e870a561d53ea4af425ee9b2b651726281d2e562a6d66a5661bcd794095d7  pkix/src/main/java/org/bouncycastle/cms/CMSAuthenticatedDataStreamGenerator.java
 aba12342ed173e9ce49800db2c1cfb07786d65c0dae0e346616641bb394199b6  pkix/src/main/java/org/bouncycastle/cms/CMSAuthEnvelopedDataGenerator.java
@@ -792,7 +792,7 @@ e3a4c25287e5500fbed4ff35a334a0a901e9e7f4b8ef769a5d751cec37484293  pkix/src/main/
 97c30f70414e1a9cc285c9fe91fda643a4601d53f92bf8e698d209a2fd9055a6  pkix/src/main/java/org/bouncycastle/cms/PasswordRecipientInformation.java
 3378f7e4041006bb30d78cae42ed28e7a6f06f0c6dbb20d16849397504488f06  pkix/src/main/java/org/bouncycastle/cms/RecipientInformation.java
 27ab77ee03c564621f1c82f4c083e59df58f678ec42894741d097d15c4246040  pkix/src/main/java/org/bouncycastle/cms/RecipientOperator.java
-341f4d89a34f9bb6c7e614362db199fd2bfb9e93305739584984cac9c121c64a  pkix/src/main/java/org/bouncycastle/cms/SignerInformation.java
+16258dd6e256b1962db8d28e710b6241fca52be4f052737aca955c6ed051a44a  pkix/src/main/java/org/bouncycastle/cms/SignerInformation.java
 686a220752a53649d1acafc836446c59183607f15e0ae03c5921cbc71703036d  pkix/src/main/java/org/bouncycastle/dvcs/package-info.java
 a8be9c45362c6e43bd8d5c0fc93f10fb2845f98bc1c63b3fc5e1d1c756d046ea  pkix/src/main/java/org/bouncycastle/eac/package-info.java
 6d9535093d215e4a0ff778fc972b9b66e47c3b0359b99227ac3efe055b129ed2  pkix/src/main/java/org/bouncycastle/est/jcajce/package-info.java

@@ -277,6 +277,9 @@ Date: 2026, TBD.
 
 **CMS, PKIX and EST (pkix).**
 
+- CMS signed and authenticated data verification now also accepts the RFC 6211 algorithm
+  protection attribute under the IANA registry OID 1.2.840.113549.1.9.16.2.52, rejecting a message
+  that carries both OIDs. Generation still uses 1.2.840.113549.1.9.52 (github bc-java #2585, bc-java cd06f72913).
 - `PKMACBuilder` accepted a negative iteration count from a CMP `PBMParameter`, which the ceiling
   added in 2.73.12 did not catch, so `Integer.MIN_VALUE` drove the iterated hash about 2^31 times
   before the MAC was checked. A count that is not positive, or does not fit an int, is now refused
