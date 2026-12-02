@@ -27,7 +27,7 @@ export LTS_JDK25=`openjdk_25`
 
 java -Dorg.bouncycastle.native.cpu_variant=vaesf -cp prov/build/libs/bcprov-lts8on-`./version.sh`.jar org.bouncycastle.util.DumpInfo
 
-# testVAESF will run against jdk 21, we can skip test21VAESF test target in this case.
+# testVAESF will run against jdk 21, we can skip the testVAESF21Unit and testVAESF21Integration targets in this case.
 
-./gradlew -Pdebug_build=true -Pskip.pqc.tests testVAESF  -x test -x test21VAESF
+./gradlew -Pdebug_build=true -Pskip.pqc.tests testVAESF  -x test -x testVAESF21Unit -x testVAESF21Integration
 

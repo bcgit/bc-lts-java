@@ -28,7 +28,7 @@ export LTS_JDK25=`openjdk_25`
 java -Dorg.bouncycastle.native.cpu_variant=avx -cp prov/build/libs/bcprov-lts8on-`./version.sh`.jar org.bouncycastle.util.DumpInfo
 
 
-# testAVX will run against jdk 21, we can skip test21AVX test target in this case.
+# testAVX will run against jdk 21, we can skip the testAVX21Unit and testAVX21Integration targets in this case.
 
-./gradlew -Pdebug_build=true -Pskip.pqc.tests testAVX -x test -x test21AVX
+./gradlew -Pdebug_build=true -Pskip.pqc.tests testAVX -x test -x testAVX21Unit -x testAVX21Integration
 
