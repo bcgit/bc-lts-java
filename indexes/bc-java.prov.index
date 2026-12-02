@@ -532,10 +532,10 @@ a2a2c4eb53cf1b3fad845219e8114f65f0370e71461a0aea7f2561fe24c96ce6  prov/src/main/
 24877fe174c6e830ef035aef7f1671bd126c0b3f6e4c7ac43a38fd4f24843d81  prov/src/main/java/org/bouncycastle/jcajce/PKIXCertStore.java
 05ca61d9e1bdf0adab1523744ba067d6ed7d28fcd7c9fa44bc10733330c9470a  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mldsa/BCMLDSAPrivateKey.java
 efd9faaf1e47f61d0817932651904699e2ef79fc9ceabcad3bf7f55f77f3c4e5  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mldsa/BCMLDSAPublicKey.java
-6d0754fdba022b21e2259f90a09e6b39c313f6c970a00cba97ae16fbc2144247  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mldsa/HashSignatureSpi.java
+c655719842831ed839cf527f06ac669e154bf7906936367af59428129bc54ed8  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mldsa/HashSignatureSpi.java
 82a7c02ffffc3d69f4f81ef752821ad2d5641f5b321e23073b23ab4e8bb1932c  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mldsa/MLDSAKeyFactorySpi.java
 6cd7a70d478401b7eb7a806cfc9f58fda624c40868726136037fa13f0df8f784  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mldsa/MLDSAKeyPairGeneratorSpi.java
-95d8daed3dc45be0ecfdca79c4742de23b617dcd5b16814bdb5f5a0e977db966  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mldsa/SignatureSpi.java
+262ac1e4897cc90bc2d35b1d1c1cc00557452f9b728be1a83b0b1c55f2785584  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mldsa/SignatureSpi.java
 038ea96f239be40a143ca55190abd5200dda10daf52df43ea60e4bed450ed4f2  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mlkem/BCMLKEMPrivateKey.java
 26d77ddcdc3840726344b61247d57522264584388cc21f0d3c23295a0c7225f7  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mlkem/BCMLKEMPublicKey.java
 7dd9c978d7af751a9a1a23f0b45713a61403cef8db1f6f0f396298a60ccbcaef  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mlkem/MLKEMCipherSpi.java
@@ -577,7 +577,7 @@ aa838188af1c57eb3ea1cc9fdeade46e77b63cf4f8309d2cd2bde18349f97387  prov/src/main/
 2c2de3b05a00e9862ca0ac04a68eec2836f45f600d8ca054306e12c337bc3276  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/ec/GMKeyExchangeSpi.java
 2a0d51d680ccfc898425ab9adbbebde96f004545aaed6480b2c6a5199507e71d  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/LMS.java
 aa827caf429ed164d1745da9b599a12d4dbe0750823f74240db0a42e388f92c2  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/MLDSA.java
-84b5dcb91a219c69cbd81d59c18a96a8ffb97a0e7ea44b270c113f3f846ca762  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mldsa/Utils.java
+78c8261e8b48c7423c7a55400a1d605fd2f7276ca4fd3b50e8b1b0786c20090d  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mldsa/Utils.java
 bceee975f19af9fde69eb5d30ea22da75f89bcf5bd21fe3afbc13b9f8f207695  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/MLKEM.java
 a48a56d3585cca18d0d21a8d2d0ecbb277a8b1d7036efc53cb4a3513b5b47696  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/mlkem/Utils.java
 52b757192d2397ed265563f7166ff9d067343beb8201e320ba3bc7329c955edb  prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/SLHDSA.java
@@ -658,3 +658,5 @@ c82755f07ad25191848b909ab7895720c9b97172e710e49d2f456c6d1d3f7b1e  prov/src/main/
 7f1755acc6494236074328b907c2db9ce3cbe3829a8f786b19039da929d91922  prov/src/test/java/org/bouncycastle/jce/provider/test/SignatureInitRandomTest.java
 d6c7a707905f58e80a85cddaf55de36c44650fa9d5ad9178c904e6763735e179  prov/src/test/java/org/bouncycastle/jcajce/provider/test/EdECKeyDestructionTest.java
 0cc011f517f3112cdc9afbd96e83eb069c45398c2b7703b77184b531b24f43c5  prov/src/test/java/org/bouncycastle/jcajce/provider/test/WrapperKeyDestructionTest.java
+87f27eac452aede82fd0c469cf2ff213f7144ebf4227f5e82fe90398eb688b3a  prov/src/test/jdk25/org/bouncycastle/jcajce/provider/test/MLDSASunKeyMRTest.java
+424c6dfaae55d7ba41ea71f98e94a5777d2948f3a53700916ba3e06ce6fbf39e  prov/src/test/jdk25/org/bouncycastle/jcajce/provider/test/AllTests25.java

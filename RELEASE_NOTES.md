@@ -196,6 +196,10 @@ Date: 2026, TBD.
   `DestroyFailedException`. They now implement it: the Ed25519, Ed448, X25519 and X448 private key
   parameters zeroize their key, a destroyed key refuses encoding, signing and key agreement, and the
   wrapper keys destroy the keys they hold (github bc-java #2586, bc-java e9f2499f64).
+- The ML-DSA signature services refused ML-DSA private keys from other providers, such as the
+  JDK's own from Java 24, so `ML-DSA-EXTERNAL-MU` failed with SUN ahead of BC. Keys are now
+  converted from their PKCS#8 encoding, and HashML-DSA also converts public keys
+  (github bc-java #2587, bc-java e201affad4).
 - The JCE DH KeyAgreement compared only p and g with the peer's key, so when its own key had a
   subgroup order q, a peer key without one (from a `DHPublicKeySpec`) was not checked against it,
   and a peer value of small order could reveal part of the private value. The peer's value is now
