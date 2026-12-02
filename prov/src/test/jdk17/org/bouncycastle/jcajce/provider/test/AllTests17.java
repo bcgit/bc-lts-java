@@ -23,6 +23,7 @@ public class AllTests17
         TestSuite suite = new TestSuite("JDK 17+ provider tests");
 
         suite.addTestSuite(MLKEMKemSpiTest.class);
+        suite.addTestSuite(EdECKeyDestructionMRTest.class);
 
         return suite;
     }

@@ -191,6 +191,11 @@ Date: 2026, TBD.
 
 **Provider (prov).**
 
+- The EdDSA and XDH private keys, `CompositePrivateKey`, `AnnotatedPrivateKey` and
+  `MLDSAProxyPrivateKey` did not implement `Destroyable`, so `destroy()` threw
+  `DestroyFailedException`. They now implement it: the Ed25519, Ed448, X25519 and X448 private key
+  parameters zeroize their key, a destroyed key refuses encoding, signing and key agreement, and the
+  wrapper keys destroy the keys they hold (github bc-java #2586, bc-java e9f2499f64).
 - The JCE DH KeyAgreement compared only p and g with the peer's key, so when its own key had a
   subgroup order q, a peer key without one (from a `DHPublicKeySpec`) was not checked against it,
   and a peer value of small order could reveal part of the private value. The peer's value is now

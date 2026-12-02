@@ -45,6 +45,8 @@ public class AllTests
         suite.addTestSuite(MLDSATest.class);
         suite.addTestSuite(MLKEMTest.class);
         suite.addTestSuite(SLHDSATest.class);
+        suite.addTestSuite(EdECKeyDestructionTest.class);
+        suite.addTestSuite(WrapperKeyDestructionTest.class);
 
         return new BCTestSetup(suite);
     }

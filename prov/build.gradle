@@ -245,7 +245,9 @@ tasks.register("test17", Test) {
     maxHeapSize = "4096m"
 
     testClassesDirs = sourceSets.test17.output.classesDirs
-    classpath = sourceSets.test17.output + configurations.test17RuntimeClasspath + files(jar.archiveFile)
+    // test.output (test classes only, no main classes) for tests that reuse a src/test/java test, such as
+    // EdECKeyDestructionMRTest; the jar still supplies the provider, so its MR overlays are what is tested.
+    classpath = sourceSets.test17.output + sourceSets.test.output + configurations.test17RuntimeClasspath + files(jar.archiveFile)
 
     filter {
         includeTestsMatching "*AllTests17*"
