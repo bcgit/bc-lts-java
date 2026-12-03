@@ -412,9 +412,10 @@ Date: 2026, TBD.
   ECC-CMS-SharedInfo (RFC 5753), keeping the raw-ukm form for earlier messages; the CMS decoders
   and streaming parsers reject short or malformed content with their declared exceptions; the
   algorithm protection attribute is generated from the algorithms actually used;
-  `CMSAuthenticatedDataParser` returns its unauthenticated attributes; `TimeStampToken` rejects a
-  token whose signing-time attribute disagrees with its genTime, unless
-  `org.bouncycastle.tsp.allow_inconsistent_signing_time` is set.
+  `CMSAuthenticatedDataParser` returns its unauthenticated attributes; `TimeStampToken.validate()`
+  rejects a token whose signing-time attribute disagrees with its genTime, unless
+  `org.bouncycastle.tsp.allow_inconsistent_signing_time` is set, while such a token can still be
+  constructed and examined (github bc-java #2590).
 - CRMF, EST and MIME: `PKIPublicationInfo` rejects the combinations RFC 4211 sec. 6.3 forbids,
   `CertificateRequestMessageBuilder.build()` reports bad configurations rather than throwing
   `NullPointerException`, and `ESTResponse` and `mime.Headers` parse repeated and folded headers in
