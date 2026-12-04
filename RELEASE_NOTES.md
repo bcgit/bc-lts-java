@@ -438,6 +438,11 @@ Date: 2026, TBD.
 - `PGPCompressedData.getDataStream()` never ended the `Inflater` it created for ZIP data, leaving
   its native memory allocated until garbage collection; closing the stream now ends it (github
   bc-java #2580, bc-java 1c5aad654f).
+- Unlocking an OpenPGP secret key protected with S2K usage 254 or 255 did not check the decrypted
+  secret against the stored public key, which that protection does not cover, so a modified key
+  file could have the secret used with substituted parameters (RFC 9580 sec. 13.7). A mismatch is
+  now rejected, by `extractPrivateKey()` and by `copyWithNewPassword()` before the key is
+  re-protected (bc-java ae6594c19c).
 - Decrypting an OpenPGP message in two steps - recovering the session key from a SKESK packet and
   then decrypting the SEIPD v1 body through `PGPEncryptedDataList.extractSessionKeyEncryptedData()` -
   stopped detecting a wrong passphrase once 2.73.12 suppressed the legacy CFB quick check for every

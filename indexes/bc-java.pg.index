@@ -234,7 +234,7 @@ d3fd81b2d686c8114c2c136becd7009d142b8b932d9604e36f99207cc83be07a  pg/src/test/ja
 8012d8a01fab6624396230129facbfb49e967a0be63e2393730a4191184df1aa  pg/src/test/java/org/bouncycastle/openpgp/test/DSA2Test.java
 5aeaa9d2d351fbf4580709802e5e727c6aded250e41114e22c618fcddca7a7d8  pg/src/test/java/org/bouncycastle/openpgp/test/Argon2S2KTest.java
 7a992a56aa0e909ed8456c5d2701b09c03e40183d7c700098eb4358b736a38f2  pg/src/test/java/org/bouncycastle/openpgp/test/PGPPBETest.java
-ef3a4b9287c53d3dca786504270c12ae31efb169879d583f22e757954a4ed9bd  pg/src/test/java/org/bouncycastle/openpgp/test/RegressionTest.java
+eca1dd83f1ea2d3d830c3d8457556e80b6fd91857290b63e0690e29a4e84984f  pg/src/test/java/org/bouncycastle/openpgp/test/RegressionTest.java
 248d672ae4ac9ace37dc2ecd0fcf2182624b04df7c69fb5176e7aa2c52fc69c3  pg/src/test/java/org/bouncycastle/openpgp/test/BcPGPPBETest.java
 168e501dd28b6c9c80e987801f0fdc19f2e5b09e56fdf94385f6adfc08759c60  pg/src/test/java/org/bouncycastle/openpgp/test/PGPKeyRingTest.java
 1063687d42452d91d863a7ea00164e2ec11a05af0044f30b4e9ab54231db1dd2  pg/src/test/java/org/bouncycastle/openpgp/test/PGPUnicodeTest.java
@@ -306,7 +306,7 @@ d798f7b1947bf7d345cb0a8436448c855ca6f3015b9e40a5ee162d7d664519d7  pg/src/main/ja
 af5c8bce826db524436d429d4a67d3ba55ee110f6c377478def2d96263cb235c  pg/src/main/java/org/bouncycastle/openpgp/PGPObjectFactory.java
 13f7b72a8e3adc61e4f241fe03b9dc733732616f90362d3002dc95ad1749ab90  pg/src/main/java/org/bouncycastle/openpgp/OpenedPGPKeyData.java
 3151511d6279451ab75bcf83b5e780a92413ca6b0549cea0f43e4f35cb3f8e4e  pg/src/main/java/org/bouncycastle/openpgp/PGPV3SignatureGenerator.java
-7a6f7422742fe56b5194e43b467fad554db84470b0c2f284dc1c5eb594d7b989  pg/src/main/java/org/bouncycastle/openpgp/PGPSecretKey.java
+b5813d1ba9f6361c4c6cb7c76439330a90104cadd1d2de60558e958e305b019e  pg/src/main/java/org/bouncycastle/openpgp/PGPSecretKey.java
 f64c41a259513fcbd5bc7f1f56a410b8d8e8a98d5471f2ef9fe4966133483ece  pg/src/main/java/org/bouncycastle/openpgp/PGPEncryptedDataGenerator.java
 f4df0362006322e8a08756b07e7cbb6870886f628fd9a7e95791ca9f9411bdfe  pg/src/test/java/org/bouncycastle/openpgp/test/ArmorCRCTest.java
 6b250e87d61ba8959a08796ca659ef8bb1751df9106783b39c1e4c336f1eeb53  pg/src/test/java/org/bouncycastle/openpgp/test/ArmoredOutputStreamTest.java
@@ -423,3 +423,5 @@ b58c13cb68afbe7bd5e6be5b35f67d79c456ed661a9117267e1b6c4ff7d7fe52  pg/src/test/ja
 31957f83ce124ba900fed78327328da6d5beca54fce6145e070e216e9b5d730b  pg/src/test/java/org/bouncycastle/openpgp/test/PGPClearSignedBareCRTest.java
 b88abf251e30bf7eee2950c3a7acd6a3e6d032e7e3ff2f6a9a09515704de7eb3  pg/src/test/java/org/bouncycastle/openpgp/test/PGPSecretKeyRingTest.java
 8b8897088f0fe0af80291c7ba7bd63a3e492f6f5b53d1312146a01771ecab68f  pg/src/test/java/org/bouncycastle/openpgp/test/PGPTextSignatureCanonicalizationTest.java
+e4ebd552726683c52a8f5adc222b1672c3e9a03e396fe68cd649954e3cd2af0e  pg/src/main/java/org/bouncycastle/openpgp/SecretKeyConsistency.java
+5039b58495de774f916dfbb69952d8c59a70372bba85d1fa953af2f6747ab1e6  pg/src/test/java/org/bouncycastle/openpgp/test/SecretKeyConsistencyTest.java
