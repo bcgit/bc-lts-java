@@ -191,6 +191,10 @@ Date: 2026, 8th December.
 
 **Provider (prov).**
 
+- `META-INF/services/java.security.Provider` in bcprov also listed
+  `org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider`, which the LTS edition does not ship,
+  so iterating `ServiceLoader.load(Provider.class)` with bcprov on the class path threw
+  `ServiceConfigurationError` after returning BC. It now lists only `BouncyCastleProvider`.
 - The EdDSA and XDH private keys, `CompositePrivateKey`, `AnnotatedPrivateKey` and
   `MLDSAProxyPrivateKey` did not implement `Destroyable`, so `destroy()` threw
   `DestroyFailedException`. They now implement it: the Ed25519, Ed448, X25519 and X448 private key
@@ -426,6 +430,10 @@ Date: 2026, 8th December.
 
 **TLS (tls).**
 
+- bctls shipped no `META-INF/services/java.security.Provider`, so on the class path
+  `security.provider.N=BCJSSE` in `java.security` was not resolved and `Security.getProvider("BCJSSE")`
+  returned null; only the class name worked. The jar now registers `BouncyCastleJsseProvider` there,
+  as the module descriptor already did for the module path.
 - Ported from the BC 1.87 development line: a DTLS handshake no longer deadlocks when a handshake
   message ahead of the peer's ChangeCipherSpec (a client's CertificateVerify, for example) is lost;
   the RFC 7633 TLS feature checks are satisfied by the TLS 1.3 end-entity CertificateEntry, no longer
