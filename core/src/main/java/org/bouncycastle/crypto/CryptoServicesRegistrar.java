@@ -291,7 +291,7 @@ public final class CryptoServicesRegistrar
         {
             synchronized (entropyDaemon)
             {
-                if (entropyThread == null)
+                if (entropyThread == null || !entropyThread.isAlive())
                 {
                     entropyThread = new Thread(entropyDaemon, "BC Entropy Daemon");
                     entropyThread.setDaemon(true);
@@ -567,6 +567,27 @@ public final class CryptoServicesRegistrar
         return (T[]) localClearThreadProperty(property);
     }
 
+    /**
+     * Interrupt the {@link EntropyDaemon} thread and 
+     * ready it for garbage collection.
+     */
+    public static void stopEntropyDaemon()
+    {
+        checkPermission(CanSetDefaultProperty);
+
+        synchronized (entropyDaemon)
+        {
+            if (entropyThread != null)
+            {
+                if (entropyThread.isAlive())
+                {
+                    entropyThread.interrupt();
+                }
+                entropyThread = null;
+            }
+        }
+    }
+
     private static Object[] localClearThreadProperty(Property property)
     {
         Map<String, Object[]> properties = threadProperties.get();
@@ -810,16 +831,8 @@ public final class CryptoServicesRegistrar
         return ((effectiveBits + 7) / 8) * 8;
     }
 
-    private static EntropyDaemon entropyDaemon = null;
+    private static final EntropyDaemon entropyDaemon = new EntropyDaemon();
     private static Thread entropyThread = null;
-
-    static
-    {
-        entropyDaemon = new EntropyDaemon();
-        entropyThread = new Thread(entropyDaemon, "BC Entropy Daemon");
-        entropyThread.setDaemon(true);
-        entropyThread.start();
-    }
 
     private static class HybridEntropySource
             implements EntropySource

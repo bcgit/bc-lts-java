@@ -194,6 +194,7 @@ public class RegressionTest
             new TupleHashTest(),
             new ParallelHashTest(),
             new XofUtilsTest(),
+            new CryptoServicesRegistrarEntropyDaemonTest(),
             new CryptoServicesRegistrarPropertyTest(),
             new XDHAgreementFailureTest(),
             new AEADFailedDecryptionMacTest(),
