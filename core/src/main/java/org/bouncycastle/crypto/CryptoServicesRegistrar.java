@@ -567,6 +567,10 @@ public final class CryptoServicesRegistrar
         return (T[]) localClearThreadProperty(property);
     }
 
+    /**
+     * Interrupt the {@link EntropyDaemon} thread and 
+     * ready it for garbage collection.
+     */
     public static void stopEntropyDaemon()
     {
         checkPermission(CanSetDefaultProperty);
